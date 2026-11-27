@@ -1,1 +1,1 @@
-# sky-garden-earth.github.io
+# skygarden-earth.github.io
