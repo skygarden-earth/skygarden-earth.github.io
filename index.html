@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sky garden.earth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g1:#cfe3f2;--g2:#fbe3cc;--g3:#f4b98e;--ink:#14243a;--mute:#4d5f75;--panel:rgba(255,255,255,.7);--line:rgba(20,36,58,.2);--gold:#a86a08;--teal:#0e7c86;--grey:#7a8696;--land:rgba(20,36,58,.2);--tape:#f0b429;
+--serif:"Lora",Georgia,serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#070b26;--g2:#1c2766;--g3:#d9743a;--ink:#f6efe2;--mute:#b7c0dc;--panel:rgba(9,14,46,.62);--line:rgba(255,255,255,.22);--gold:#f0c46a;--teal:#67d6d9;--grey:#8794a8;--land:rgba(255,255,255,.14)}}
+:root[data-theme="dark"]{--g1:#070b26;--g2:#1c2766;--g3:#d9743a;--ink:#f6efe2;--mute:#b7c0dc;--panel:rgba(9,14,46,.62);--line:rgba(255,255,255,.22);--gold:#f0c46a;--teal:#67d6d9;--grey:#8794a8;--land:rgba(255,255,255,.14)}
+*{box-sizing:border-box}
+html{background:var(--g2)}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--g1),var(--g2) 55%,var(--g3));background-attachment:fixed;color:var(--ink);font:16px/1.5 var(--sans)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 24px 0}
+a{color:var(--teal)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+h1{font:600 clamp(2rem,5vw,3rem)/1 var(--serif);margin:0;letter-spacing:-.01em}
+.sub{margin:8px 0 0;font-size:1.1rem;color:var(--mute)}
+.date{text-align:right}
+.year{font:600 clamp(2.6rem,7vw,4.2rem)/.9 var(--serif)}
+.dm{font:500 1.3rem var(--sans);color:var(--mute);margin-top:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 22px;backdrop-filter:blur(6px)}
+h2{font:600 1.4rem/1.15 var(--serif);margin:0 0 6px}
+.lab{font:500 .98rem var(--sans);color:var(--mute)}
+.num{font:600 3.2rem/1 var(--serif);color:var(--teal)}
+.grid2{display:grid;gap:18px;grid-template-columns:1fr 1fr;margin-bottom:18px}
+.row{display:flex;align-items:center;gap:20px}
+.gauge{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--line),var(--teal));margin:32px 0 6px}
+.gauge i{position:absolute;top:-8px;bottom:-8px;width:4px;border-radius:2px;background:var(--ink)}
+.gauge b{position:absolute;top:-30px;transform:translateX(-50%);font:700 .85rem var(--sans);white-space:nowrap}
+.ticks{display:flex;justify-content:space-between;font-size:.82rem;color:var(--mute)}
+.planets{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.pl{text-align:center;font-size:.72rem;color:var(--mute)}
+.pl span{display:block;border-radius:50%;margin:0 auto 4px;border:2px dashed var(--line)}
+.pl.home span{border:0;background:radial-gradient(circle at 35% 30%,#8fe0ff,#1f6fb5 55%,#1c8a4d 80%)}
+.cols{display:grid;gap:18px;grid-template-columns:1fr 1.15fr;margin-bottom:18px}
+.left{display:flex;flex-direction:column;gap:18px}
+.medal{width:96px;height:96px;flex:none}
+.hex{stroke-width:3}
+.on .hex{fill:url(#green);stroke:#1e6b36}
+.off .hex{fill:rgba(122,134,150,.14);stroke:var(--grey);stroke-dasharray:7 7}
+.ico{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.on .ico{stroke:#f3f9ee}.off .ico{stroke:var(--grey)}
+.chips{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chips li{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.95rem;background:var(--panel)}
+.note{font-size:.82rem;color:var(--mute);margin:10px 0 0}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:1.4rem;line-height:1;color:var(--teal)}
+details[open] summary:after{content:"\2212"}
+details ul{margin:0;padding:0 14px 12px 32px;columns:2;column-gap:20px;font-size:.95rem}
+details li{margin-bottom:3px;break-inside:avoid}
+.mapbox{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:300px}
+.mapbox svg{display:block;width:100%;height:100%;min-height:300px}
+.land{fill:url(#hatch);stroke:var(--grey);stroke-width:.3;stroke-dasharray:1.5 1}
+.hline{stroke:var(--grey);stroke-width:1}
+.tape{position:absolute;left:-4%;right:-4%;top:50%;transform:translateY(-50%) rotate(-4deg);background:var(--tape);color:#1d1a10;text-align:center;padding:14px 12px;font:700 clamp(1.1rem,3vw,1.6rem) var(--sans);border-top:8px solid #1d1a10;border-bottom:8px solid #1d1a10;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.tape small{display:block;font:500 .9rem var(--sans);margin-top:2px}
+.tape a{color:#1d1a10}
+.health{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:10px}
+.hb{text-align:center}
+.hb svg{width:88px;height:88px}
+.hb b{display:block;font-size:1rem}
+.hb span{font-size:.85rem;color:var(--mute)}
+.sec{margin-bottom:18px}
+ol.news{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:1fr 1fr}
+ol.news li{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel)}
+.n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--g2);font:700 .85rem/28px var(--sans);text-align:center}
+.hl{font:500 1.02rem/1.35 var(--serif)}
+footer{margin-top:8px;padding:22px 24px 36px;text-align:center;border-top:1px solid var(--line);max-width:1240px;margin-left:auto;margin-right:auto;color:var(--mute)}
+footer a{font-weight:700}
+@media (max-width:860px){.grid2,.cols,ol.news{grid-template-columns:1fr}.health{grid-template-columns:1fr}.date{text-align:left}details ul{columns:1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd48a"/><stop offset="1" stop-color="#1f7d3d"/></linearGradient>
+<pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="var(--land)"/><line x1="0" y1="0" x2="0" y2="4" class="hline"/></pattern>
+</defs></svg>
+
+<div class="wrap">
+<header class="top">
+<div><h1>sky garden.earth</h1><p class="sub">Human accomplishments dashboard</p></div>
+<div class="date"><div class="year" id="year"></div><div class="dm" id="dm"></div></div>
+</header>
+
+<main>
+<section class="grid2" aria-label="Status">
+<div class="panel">
+<div class="lab">Kardashev scale level</div>
+<div class="row"><div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:.85rem"></div></div>
+<div style="flex:1"><div class="gauge"><i id="kmark"></i><b id="klbl">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div></div>
+</div>
+<div class="panel">
+<div class="lab">Planets colonized beyond Earth</div>
+<div class="row"><div><div class="num" id="pcount">0</div><div class="lab" style="font-size:.85rem">Earth is our only home</div></div><div class="planets" id="planets"></div></div>
+</div>
+</section>
+
+<section class="cols">
+<div class="left">
+<div class="panel on" id="nz">
+<h2>Net zero emissions</h2>
+<div class="row" style="align-items:flex-start">
+<div style="text-align:center"><svg class="medal" viewBox="0 0 132 132" role="img" aria-label="Green leaf country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"/><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"/><path class="ico" d="M40 92 L66 62"/></svg><div class="lab" style="font-size:.85rem">Country badge</div></div>
+<ul class="chips" id="countries" style="margin-top:2px"></ul>
+</div>
+<p class="note">Community-curated list. Sources will be linked as claims are verified.</p>
+</div>
+
+<div class="panel on" id="zw">
+<h2>Zero waste cities</h2>
+<div class="row" style="align-items:center">
+<svg class="medal" viewBox="0 0 132 132" role="img" aria-label="Zero waste city badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"/><path class="ico" d="M82 50 A22 22 0 0 0 46 56"/><path class="ico" d="M74 46 L84 52 L78 62"/><path class="ico" d="M50 82 A22 22 0 0 0 86 76"/><path class="ico" d="M58 86 L48 80 L54 70"/></svg>
+<div class="lab">City badge</div>
+</div>
+<details><summary>Show all zero waste cities (<span id="zcount"></span>)</summary><ul id="cities"></ul></details>
+</div>
+</div>
+
+<div class="panel">
+<h2>Map</h2>
+<div class="mapbox" role="img" aria-label="World map under construction">
+<svg id="map" viewBox="0 10 360 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<div class="tape">Under construction<small>Future collaborative opportunities. <a href="mailto:sophiasw@mit.edu?subject=sky%20garden.earth%20map%20collaboration">Help build it</a></small></div>
+</div>
+</div>
+</section>
+
+<section class="panel sec" id="gh">
+<h2>Global health</h2>
+<div class="lab">Unfulfilled: the next badges to earn</div>
+<div class="health" id="health"></div>
+</section>
+
+<section class="panel sec">
+<h2>News headlines from the future</h2>
+<div class="lab">Sample headlines for milestones we are working toward. Send your own below.</div>
+<ol class="news" id="news"></ol>
+</section>
+</main>
+</div>
+
+<footer>
+<p style="margin:0 0 6px">Have a personal prediction or a collaboration idea?</p>
+<a href="mailto:sophiasw@mit.edu?subject=sky%20garden.earth%3A%20prediction%20or%20collaboration">Send a personal prediction or collaboration inquiry</a> (sophiasw@mit.edu)
+</footer>
+
+<script>
+const STATE={powerTW:20,colonized:0,
+countries:["Bhutan","Comoros","Gabon","Guyana","Madagascar","Niue","Panama","Suriname"],
+cities:["Accra (Ghana)","Bologna (Italy)","Chefchaouen (Morocco)","Dar es Salaam (Tanzania)","Dehiwala City (Sri Lanka)","Florianópolis (Brazil)","Gaziantep (Türkiye)","George Town (Malaysia)","Hangzhou City (China)","Iloilo City (Philippines)","Kisumu (Kenya)","Kuala Lumpur (Malaysia)","Lilongwe (Malawi)","San Fernando (Philippines)","San Francisco (United States)","Sanya City (China)","Suzhou City (China)","Varkala (India)","City of Yokohama (Japan)","Zapopan (Mexico)"],
+health:[
+{t:"Universal health coverage",s:"SDG 3",i:'<path class="ico" d="M66 40 V92 M40 66 H92"/>'},
+{t:"Zero preventable child deaths",s:"SDG 3",i:'<path class="ico" d="M66 88 C38 70 38 48 54 46 C60 46 66 50 66 56 C66 50 72 46 78 46 C94 48 94 70 66 88 Z"/>'},
+{t:"Malaria eliminated",s:"SDG 3",i:'<circle class="ico" cx="66" cy="66" r="22"/><circle class="ico" cx="66" cy="66" r="6"/>'}],
+news:[
+"Ocean cleanup crews report 90% of floating plastic removed",
+"World reaches net zero greenhouse gas emissions",
+"Cities close their last landfills as zero waste becomes the norm",
+"Clean drinking water now reaches every household on Earth",
+"Amur leopards leave the critically endangered list",
+"The planet runs on 100% renewable electricity",
+"More than half of once-vulnerable reefs are healthy again",
+"Former military engineers open the world’s largest public ocean park",
+"Make Sunsets passes 10,000 customers as stratospheric cloud credits go mainstream",
+"Arctic sea ice fully restored, Real Ice team celebrates"]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* Date: auto-updates every minute (rolls over at midnight) */
+function tick(){const d=new Date();$("year").textContent=d.getFullYear();
+$("dm").textContent=d.toLocaleDateString("en-GB",{day:"numeric",month:"long"})}
+tick();setInterval(tick,60000);
+
+/* Kardashev: K = (log10(P) - 6) / 10, P in watts */
+const k=(Math.log10(STATE.powerTW*1e12)-6)/10;
+$("k").textContent=k.toFixed(2);
+$("kcap").textContent="about "+STATE.powerTW+" TW of power in use";
+const pct=Math.min(100,k*100);
+$("kmark").style.left=pct+"%";$("klbl").style.left=Math.min(92,Math.max(8,pct))+"%";
+
+/* Planets */
+const P=[["Mercury",16],["Venus",24],["Earth",26],["Mars",20],["Jupiter",40],["Saturn",36],["Uranus",28],["Neptune",28]];
+$("pcount").textContent=STATE.colonized;
+$("planets").innerHTML=P.map(p=>'<div class="pl'+(p[0]==="Earth"?' home':'')+'"><span style="width:'+p[1]+'px;height:'+p[1]+'px"></span>'+p[0]+'</div>').join("");
+
+/* Badges and lists */
+$("countries").innerHTML=STATE.countries.map(c=>"<li>"+esc(c)+"</li>").join("");
+$("cities").innerHTML=STATE.cities.map(c=>"<li>"+esc(c)+"</li>").join("");
+$("zcount").textContent=STATE.cities.length;
+$("health").innerHTML=STATE.health.map(h=>'<div class="hb off"><svg viewBox="0 0 132 132" role="img" aria-label="'+esc(h.t)+', unfulfilled"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"/>'+h.i+'</svg><b>'+esc(h.t)+'</b><span>'+h.s+', unfulfilled</span></div>').join("");
+$("news").innerHTML=STATE.news.map((n,i)=>'<li><span class="n">'+(i+1)+'</span><span class="hl">'+esc(n)+'</span></li>').join("");
+
+/* Simplified outline map (under construction) */
+const LAND=["-168 66,-156 71,-140 70,-125 70,-95 72,-82 69,-80 63,-94 59,-90 52,-80 52,-78 58,-70 60,-62 57,-56 52,-66 45,-70 42,-76 38,-81 31,-80 25,-83 29,-90 30,-97 27,-97 22,-90 21,-87 21,-88 16,-83 15,-83 10,-78 8,-80 7,-85 10,-92 14,-97 16,-105 20,-110 24,-117 32,-124 40,-124 48,-135 58,-150 60,-165 60,-162 64",
+"-55 60,-45 60,-20 70,-20 82,-60 82,-70 76,-55 68",
+"-78 8,-72 12,-62 10,-52 5,-50 0,-35 -6,-39 -15,-42 -23,-48 -26,-58 -37,-65 -42,-68 -52,-72 -54,-74 -45,-72 -30,-70 -18,-76 -14,-81 -5,-80 0",
+"-9 37,-9 43,-2 43,-1 46,-5 48,2 51,8 54,9 57,12 56,14 54,22 55,24 60,22 65,17 69,5 62,5 58,14 68,25 71,40 68,45 68,60 69,70 73,80 73,100 77,115 74,140 72,160 70,180 68,180 65,170 60,162 58,155 50,142 52,140 46,130 42,128 35,122 40,122 30,120 24,110 20,108 12,105 9,100 13,100 5,104 1,98 8,97 17,92 21,88 22,80 15,77 8,73 17,70 22,67 25,57 25,56 27,50 30,48 29,51 25,56 24,57 24,52 17,43 12,39 21,35 28,34 31,36 36,30 36,27 37,26 40,23 40,22 37,20 40,16 38,12 42,8 44,3 43,0 39,-5 36",
+"-17 21,-10 29,-6 36,10 37,11 33,20 31,32 31,34 28,43 12,51 12,42 -2,40 -15,35 -24,32 -29,20 -35,17 -30,12 -17,13 -6,9 4,-8 4,-17 14",
+"114 -22,122 -18,130 -12,136 -12,142 -11,146 -19,153 -26,150 -37,140 -38,132 -32,115 -34",
+"130 32,135 35,140 40,142 44,145 43,140 36,134 33","-5 50,1 51,-2 58,-6 56","172 -34,178 -38,174 -41,168 -46,170 -43",
+"44 -25,50 -15,47 -13,43 -22","131 -1,141 -3,150 -10,141 -9","109 1,117 7,119 1,115 -4,110 -3","95 5,98 4,106 -5,102 -4"];
+$("map").innerHTML=LAND.map(p=>'<polygon class="land" points="'+p.split(",").map(q=>{const a=q.trim().split(" ");return (+a[0]+180)+","+(90-a[1])}).join(" ")+'"/>').join("");
+</script>
+</body>
+</html>
