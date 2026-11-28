@@ -1,1265 +1,212 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>sky garden.earth: badge dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&amp;family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
-<style>
-:root{--g1:#cfe3f2;--g2:#fbe3cc;--g3:#f4b98e;--ink:#14243a;--mute:#4d5f75;--panel:rgba(255,255,255,.66);--line:rgba(20,36,58,.2);--gold:#a86a08;--gold2:#e9b44c;--teal:#0e7c86;
---serif:"Lora",Georgia,serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#070b26;--g2:#1c2766;--g3:#d9743a;--ink:#f6efe2;--mute:#b7c0dc;--panel:rgba(9,14,46,.58);--line:rgba(255,255,255,.22);--gold:#f0c46a;--gold2:#f0c46a;--teal:#67d6d9}}
-:root[data-theme="dark"]{--g1:#070b26;--g2:#1c2766;--g3:#d9743a;--ink:#f6efe2;--mute:#b7c0dc;--panel:rgba(9,14,46,.58);--line:rgba(255,255,255,.22);--gold:#f0c46a;--gold2:#f0c46a;--teal:#67d6d9}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:linear-gradient(180deg,var(--g1),var(--g2) 62%,var(--g3));color:var(--ink);font:16px/1.45 var(--sans);overflow:hidden;position:relative}
-#stage{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform-origin:center;padding:40px 48px;display:flex;flex-direction:column;gap:20px}
-#stage:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 40% at 50% 100%,rgba(255,200,120,.55),transparent 70%)}
-.top{display:flex;justify-content:space-between;align-items:flex-end}
-.brand{font:600 52px/1 var(--serif);letter-spacing:-.01em}
-.brand small{display:block;margin-top:10px;font:400 19px var(--sans);color:var(--mute);letter-spacing:0}
-.date{text-align:right}
-.year{font:600 92px/.9 var(--serif)}
-.day{font:500 22px var(--sans);color:var(--mute);margin-top:6px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px;backdrop-filter:blur(6px)}
-.stats{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;height:236px}
-.lab{font:500 18px var(--sans);color:var(--mute)}
-.num{font:600 84px/1 var(--serif);color:var(--teal)}
-.row{display:flex;align-items:flex-end;gap:22px}
-.gauge{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--line),var(--teal));margin:34px 0 8px}
-.gauge i{position:absolute;top:-8px;bottom:-8px;width:4px;border-radius:2px;background:var(--ink)}
-.gauge b{position:absolute;top:-34px;transform:translateX(-50%);font:700 15px var(--sans);white-space:nowrap}
-.ticks{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
-.planets{display:flex;gap:14px;margin-top:20px;align-items:flex-end}
-.pl{text-align:center;font-size:13px;color:var(--mute)}
-.pl span{display:block;border-radius:50%;margin:0 auto 6px;border:2px dashed var(--line)}
-.pl.home span{border:0;background:radial-gradient(circle at 35% 30%,#8fe0ff,#1f6fb5 55%,#1c8a4d 80%)}
-.badges{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.badges h2{font:600 28px/1.1 var(--serif);margin:0 0 4px}
-.slots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
-.slot{text-align:center}
-.slot svg{width:132px;height:132px;display:block;margin:0 auto 8px}
-.slot b{display:block;font:700 18px var(--sans)}
-.slot .st{font-size:15px;color:var(--mute)}
-.slot .cand{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.35}
-.hex{fill:none;stroke:var(--gold);stroke-width:3;stroke-dasharray:7 7}
-.won .hex{fill:url(#gold);stroke:var(--gold);stroke-dasharray:none}
-.ico{fill:none;stroke:var(--gold);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-.won .ico{stroke:#3a2503}
-.foot{font-size:14px;color:var(--mute);display:flex;justify-content:space-between}
-[hidden]{display:none!important}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
-.seg button{font:500 17px var(--sans);color:var(--mute);background:none;border:0;padding:10px 22px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--g2)}
-button:focus-visible,.mk:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.mapview{flex:1;min-height:0;display:grid;grid-template-columns:1fr 330px;gap:16px;padding:14px}
-#map{width:100%;height:100%;min-height:0}
-.land{fill:rgba(20,36,58,.2);stroke:rgba(20,36,58,.3);stroke-width:.3}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .land{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.28)}}
-:root[data-theme="dark"] .land{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.28)}
-.grat{stroke:var(--line);stroke-width:.2;stroke-dasharray:1 2}
-.mk{cursor:pointer}.mk .sh{stroke:var(--gold);stroke-width:1.2}.mk.city .sh{stroke:var(--teal)}
-.mk.ver .sh{fill:var(--gold)}.mk.city.ver .sh{fill:var(--teal)}.mk:not(.ver) .sh{fill:none;stroke-dasharray:2 1.6}
-.mlbl{font:500 5px var(--sans);fill:var(--ink)}
-.selring{fill:none;stroke:var(--ink);stroke-width:.6}
-.side{overflow:auto}
-.side h2{font:600 24px/1.1 var(--serif);margin:0 0 8px}
-.chips{display:flex;gap:8px;margin-bottom:10px}
-.chip{font:500 14px var(--sans);color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--g2)}
-.pi{display:block;width:100%;text-align:left;font:500 15px var(--sans);color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:6px;cursor:pointer}
-.pi small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-.pi.on{border-color:var(--gold);background:var(--panel)}
-.det{font-size:14px;color:var(--mute);margin-top:8px}
-#stage{padding:26px 48px;gap:14px}
-.brand{font-size:44px}.brand small{margin-top:6px;font-size:17px}
-.year{font-size:64px}.day{font-size:19px;margin-top:4px}
-.panel{padding:14px 22px}
-.stats{grid-template-columns:1fr 1fr;gap:14px;height:132px}
-.lab{font-size:16px}.num{font-size:52px}
-.gauge{margin:30px 0 6px}
-.planets{margin-top:0;gap:6px;flex:1}.pl{font-size:11px}
-.badges{flex:none;gap:14px}.badges h2{font-size:22px}
-.slots{gap:12px;margin-top:8px}
-.slot{display:flex;align-items:center;gap:10px;text-align:left}
-.slot svg{width:84px;height:84px;margin:0;flex:none}
-.slot b{font-size:16px}.slot .st{font-size:14px}.slot .cand{font-size:12px;margin-top:2px}
-.mapview{grid-template-columns:1fr 420px;gap:14px;padding:12px}
-#plist{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pi{margin:0}
-.side h2{font-size:20px;margin-bottom:6px}
-.foot{font-size:13px}
-</style>
-<style>:is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}</style></head>
-<body>
-<div id="stage" style="transform: translate(-50%, -50%) scale(0.26);">
-<div class="top">
-<div class="brand">sky garden.earth<small>Human accomplishments dashboard</small></div>
-<div class="date"><div class="year" id="year">2026</div><div class="day" id="day">Friday 27 November</div></div>
-</div>
-
-<div class="stats">
-<div class="panel">
-<div class="lab">Kardashev scale level</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div></div><div style="flex:1"><div class="gauge"><i id="kmark" style="left: 73.0103%;"></i><b id="klbl" style="left: 73.0103%;">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div></div>
-</div>
-<div class="panel">
-<div class="lab">Planets colonized beyond Earth</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="pcount">0</div><div class="lab" style="font-size:13px">Earth is our only home</div></div><div class="planets" id="planets"><div class="pl"><span style="width:16px;height:16px"></span>Mercury</div><div class="pl"><span style="width:24px;height:24px"></span>Venus</div><div class="pl home"><span style="width:26px;height:26px"></span>Earth</div><div class="pl"><span style="width:20px;height:20px"></span>Mars</div><div class="pl"><span style="width:40px;height:40px"></span>Jupiter</div><div class="pl"><span style="width:36px;height:36px"></span>Saturn</div><div class="pl"><span style="width:28px;height:28px"></span>Uranus</div><div class="pl"><span style="width:28px;height:28px"></span>Neptune</div></div></div>
-</div>
-</div>
-
-<div class="badges" id="bview">
-<div class="panel"><h2>Net zero emissions</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="nz"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Bhutan, Suriname</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div></div></div>
-<div class="panel"><h2>Zero waste</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="zw"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Kamikatsu, Capannori</div></div></div></div>
-</div>
-
-<div class="mapview panel" id="mview">
-<svg id="map" viewBox="0 10 360 140" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Simplified world map of tracked places"><line class="grat" x1="0" y1="10" x2="0" y2="150"></line><line class="grat" x1="30" y1="10" x2="30" y2="150"></line><line class="grat" x1="60" y1="10" x2="60" y2="150"></line><line class="grat" x1="90" y1="10" x2="90" y2="150"></line><line class="grat" x1="120" y1="10" x2="120" y2="150"></line><line class="grat" x1="150" y1="10" x2="150" y2="150"></line><line class="grat" x1="180" y1="10" x2="180" y2="150"></line><line class="grat" x1="210" y1="10" x2="210" y2="150"></line><line class="grat" x1="240" y1="10" x2="240" y2="150"></line><line class="grat" x1="270" y1="10" x2="270" y2="150"></line><line class="grat" x1="300" y1="10" x2="300" y2="150"></line><line class="grat" x1="330" y1="10" x2="330" y2="150"></line><line class="grat" x1="360" y1="10" x2="360" y2="150"></line><line class="grat" x1="0" y1="150" x2="360" y2="150"></line><line class="grat" x1="0" y1="120" x2="360" y2="120"></line><line class="grat" x1="0" y1="90" x2="360" y2="90"></line><line class="grat" x1="0" y1="60" x2="360" y2="60"></line><line class="grat" x1="0" y1="30" x2="360" y2="30"></line><polygon class="land" points="12,24 24,19 40,20 55,20 85,18 98,21 100,27 86,31 90,38 100,38 102,32 110,30 118,33 124,38 114,45 110,48 104,52 99,59 100,65 97,61 90,60 83,63 83,68 90,69 93,69 92,74 97,75 97,80 102,82 100,83 95,80 88,76 83,74 75,70 70,66 63,58 56,50 56,42 45,32 30,30 15,30 18,26"></polygon><polygon class="land" points="125,30 135,30 160,20 160,8 120,8 110,14 125,22"></polygon><polygon class="land" points="102,82 108,78 118,80 128,85 130,90 145,96 141,105 138,113 132,116 122,127 115,132 112,142 108,144 106,135 108,120 110,108 104,104 99,95 100,90"></polygon><polygon class="land" points="171,53 171,47 178,47 179,44 175,42 182,39 188,36 189,33 192,34 194,36 202,35 204,30 202,25 197,21 185,28 185,32 194,22 205,19 220,22 225,22 240,21 250,17 260,17 280,13 295,16 320,18 340,20 360,22 360,25 350,30 342,32 335,40 322,38 320,44 310,48 308,55 302,50 302,60 300,66 290,70 288,78 285,81 280,77 280,85 284,89 278,82 277,73 272,69 268,68 260,75 257,82 253,73 250,68 247,65 237,65 236,63 230,60 228,61 231,65 236,66 237,66 232,73 223,78 219,69 215,62 214,59 216,54 210,54 207,53 206,50 203,50 202,53 200,50 196,52 192,48 188,46 183,47 180,51 175,54"></polygon><polygon class="land" points="163,69 170,61 174,54 190,53 191,57 200,59 212,59 214,62 223,78 231,78 222,92 220,105 215,114 212,119 200,125 197,120 192,107 193,96 189,86 172,86 163,76"></polygon><polygon class="land" points="294,112 302,108 310,102 316,102 322,101 326,109 333,116 330,127 320,128 312,122 295,124"></polygon><polygon class="land" points="310,58 315,55 320,50 322,46 325,47 320,54 314,57"></polygon><polygon class="land" points="175,40 181,39 178,32 174,34"></polygon><polygon class="land" points="352,124 358,128 354,131 348,136 350,133"></polygon><polygon class="land" points="224,115 230,105 227,103 223,112"></polygon><polygon class="land" points="311,91 321,93 330,100 321,99"></polygon><polygon class="land" points="289,89 297,83 299,89 295,94 290,93"></polygon><polygon class="land" points="275,85 278,86 286,95 282,94"></polygon><g class="mk country" data-i="0" tabindex="0" role="button" aria-label="Bhutan, Net zero emissions, Candidate"><circle class="sh" cx="270.4" cy="62.5" r="3"></circle><text class="mlbl" x="276.4" y="64.1" text-anchor="start">Bhutan</text></g><g class="mk country" data-i="1" tabindex="0" role="button" aria-label="Suriname, Net zero emissions, Candidate"><circle class="sh" cx="124" cy="86" r="3"></circle><text class="mlbl" x="130" y="87.6" text-anchor="start">Suriname</text></g><g class="mk city" data-i="2" tabindex="0" role="button" aria-label="Kamikatsu, Japan, Zero waste, Candidate"><rect class="sh" x="311.9" y="53.6" width="5" height="5" transform="rotate(45 314.4 56.1)"></rect><text class="mlbl" x="308.4" y="57.7" text-anchor="end">Kamikatsu</text></g><g class="mk city" data-i="3" tabindex="0" role="button" aria-label="Capannori, Italy, Zero waste, Candidate"><rect class="sh" x="188.07" y="43.65" width="5" height="5" transform="rotate(45 190.57 46.15)"></rect><text class="mlbl" x="196.57" y="47.75" text-anchor="start">Capannori</text></g></svg>
-<div class="side"><h2>Tracked places</h2>
-<div class="chips"><button class="chip" id="fc" aria-pressed="true">Net zero countries</button><button class="chip" id="fw" aria-pressed="true">Zero waste cities</button></div>
-<div id="plist"><button class="pi" data-i="0">Bhutan<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="1">Suriname<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="2">Kamikatsu, Japan<small>City, zero waste, candidate</small></button><button class="pi" data-i="3">Capannori, Italy<small>City, zero waste, candidate</small></button></div><div class="det" id="det">Select a place for its status. Outlines are simplified and positions approximate.</div></div>
-</div>
-
-<div class="foot"><span>Status: no badge has been verified yet. Candidates are frequently cited but unconfirmed.</span><span>Data: Kardashev estimate from about 20 TW of world power use</span></div>
-</div>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"></stop><stop offset="1" stop-color="#d79b25"></stop></linearGradient></defs></svg>
-
-<script>
-/* Edit this object as badges are verified and planets are settled. */
-const STATE={powerTW:20,colonized:0,
-badges:[
-{group:"nz",scope:"Country",icon:"leaf",holder:null,cand:"Bhutan, Suriname"},
-{group:"nz",scope:"City",icon:"leaf",holder:null,cand:"No clear candidate yet"},
-{group:"zw",scope:"Country",icon:"loop",holder:null,cand:"No clear candidate yet"},
-{group:"zw",scope:"City",icon:"loop",holder:null,cand:"Kamikatsu, Capannori"}]};
-const ICONS={
-leaf:'<path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"/><path class="ico" d="M40 92 L66 62"/>',
-loop:'<path class="ico" d="M82 50 A22 22 0 0 0 46 56"/><path class="ico" d="M74 46 L84 52 L78 62"/><path class="ico" d="M50 82 A22 22 0 0 0 86 76"/><path class="ico" d="M58 86 L48 80 L54 70"/>'};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function badge(b){const won=!!b.holder;
-return '<div class="slot'+(won?' won':'')+'"><svg viewBox="0 0 132 132" role="img" aria-label="'+b.scope+' badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"/>'+ICONS[b.icon]+'</svg>'+
-'<b>'+b.scope+' badge</b><div class="st">'+(won?'Held by '+esc(b.holder):'Unclaimed')+'</div>'+(won?'':'<div class="cand">Candidates: '+esc(b.cand)+'</div>')+'</div>'}
-["nz","zw"].forEach(g=>{document.getElementById(g).innerHTML=STATE.badges.filter(b=>b.group===g).map(badge).join("")});
-
-/* Kardashev */
-const k=(Math.log10(STATE.powerTW*1e12)-6)/10;
-document.getElementById("k").textContent=k.toFixed(2);
-document.getElementById("kcap").textContent="about "+STATE.powerTW+" TW of power in use";
-const pct=Math.min(100,k*100);
-document.getElementById("kmark").style.left=pct+"%";
-document.getElementById("klbl").style.left=Math.min(92,Math.max(8,pct))+"%";
-
-/* Planets */
-const P=[["Mercury",16],["Venus",24],["Earth",26],["Mars",20],["Jupiter",40],["Saturn",36],["Uranus",28],["Neptune",28]];
-document.getElementById("pcount").textContent=STATE.colonized;
-document.getElementById("planets").innerHTML=P.map(p=>'<div class="pl'+(p[0]==="Earth"?' home':'')+'"><span style="width:'+p[1]+'px;height:'+p[1]+'px"></span>'+p[0]+'</div>').join("");
-
-/* Date */
-function tick(){const d=new Date();
-document.getElementById("year").textContent=d.getFullYear();
-document.getElementById("day").textContent=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
-tick();setInterval(tick,60000);
-
-/* Map: simplified outlines, positions approximate. Set s:"Verified" to fill a marker. */
-const LAND=[
-"-168 66,-156 71,-140 70,-125 70,-95 72,-82 69,-80 63,-94 59,-90 52,-80 52,-78 58,-70 60,-62 57,-56 52,-66 45,-70 42,-76 38,-81 31,-80 25,-83 29,-90 30,-97 27,-97 22,-90 21,-87 21,-88 16,-83 15,-83 10,-78 8,-80 7,-85 10,-92 14,-97 16,-105 20,-110 24,-117 32,-124 40,-124 48,-135 58,-150 60,-165 60,-162 64",
-"-55 60,-45 60,-20 70,-20 82,-60 82,-70 76,-55 68",
-"-78 8,-72 12,-62 10,-52 5,-50 0,-35 -6,-39 -15,-42 -23,-48 -26,-58 -37,-65 -42,-68 -52,-72 -54,-74 -45,-72 -30,-70 -18,-76 -14,-81 -5,-80 0",
-"-9 37,-9 43,-2 43,-1 46,-5 48,2 51,8 54,9 57,12 56,14 54,22 55,24 60,22 65,17 69,5 62,5 58,14 68,25 71,40 68,45 68,60 69,70 73,80 73,100 77,115 74,140 72,160 70,180 68,180 65,170 60,162 58,155 50,142 52,140 46,130 42,128 35,122 40,122 30,120 24,110 20,108 12,105 9,100 13,100 5,104 1,98 8,97 17,92 21,88 22,80 15,77 8,73 17,70 22,67 25,57 25,56 27,50 30,48 29,51 25,56 24,57 24,52 17,43 12,39 21,35 28,34 31,36 36,30 36,27 37,26 40,23 40,22 37,20 40,16 38,12 42,8 44,3 43,0 39,-5 36",
-"-17 21,-10 29,-6 36,10 37,11 33,20 31,32 31,34 28,43 12,51 12,42 -2,40 -15,35 -24,32 -29,20 -35,17 -30,12 -17,13 -6,9 4,-8 4,-17 14",
-"114 -22,122 -18,130 -12,136 -12,142 -11,146 -19,153 -26,150 -37,140 -38,132 -32,115 -34",
-"130 32,135 35,140 40,142 44,145 43,140 36,134 33",
-"-5 50,1 51,-2 58,-6 56",
-"172 -34,178 -38,174 -41,168 -46,170 -43",
-"44 -25,50 -15,47 -13,43 -22",
-"131 -1,141 -3,150 -10,141 -9",
-"109 1,117 7,119 1,115 -4,110 -3",
-"95 5,98 4,106 -5,102 -4"];
-const PLACES=[
-{n:"Bhutan",t:"country",g:"Net zero emissions",lat:27.5,lon:90.4,s:"Candidate",note:"Frequently cited as carbon negative. Not yet verified."},
-{n:"Suriname",t:"country",g:"Net zero emissions",lat:4,lon:-56,s:"Candidate",note:"Frequently cited as carbon negative. Not yet verified."},
-{n:"Kamikatsu, Japan",t:"city",g:"Zero waste",lat:33.9,lon:134.4,s:"Candidate",note:"Zero waste declaration and a high reported recycling rate. Not yet verified."},
-{n:"Capannori, Italy",t:"city",g:"Zero waste",lat:43.85,lon:10.57,s:"Candidate",note:"Zero waste strategy adopted in the 2000s. Not yet verified."}];
-const show={country:true,city:true};let sel=-1;
-function drawMap(){let h="";
-for(let lo=-180;lo<=180;lo+=30)h+='<line class="grat" x1="'+(lo+180)+'" y1="10" x2="'+(lo+180)+'" y2="150"/>';
-for(let la=-60;la<=80;la+=30)h+='<line class="grat" x1="0" y1="'+(90-la)+'" x2="360" y2="'+(90-la)+'"/>';
-LAND.forEach(p=>{h+='<polygon class="land" points="'+p.split(",").map(q=>{const a=q.trim().split(" ");return (+a[0]+180)+","+(90-a[1])}).join(" ")+'"/>'});
-PLACES.forEach((p,i)=>{if(!show[p.t])return;const x=p.lon+180,y=90-p.lat,v=p.s==="Verified";
-h+='<g class="mk '+p.t+(v?' ver':'')+'" data-i="'+i+'" tabindex="0" role="button" aria-label="'+p.n+', '+p.g+', '+p.s+'">'+(i===sel?'<circle class="selring" cx="'+x+'" cy="'+y+'" r="6"/>':'')+
-(p.t==="country"?'<circle class="sh" cx="'+x+'" cy="'+y+'" r="3"/>':'<rect class="sh" x="'+(x-2.5)+'" y="'+(y-2.5)+'" width="5" height="5" transform="rotate(45 '+x+' '+y+')"/>')+
-'<text class="mlbl" x="'+(p.lon>100?x-6:x+6)+'" y="'+(y+1.6)+'" text-anchor="'+(p.lon>100?'end':'start')+'">'+p.n.split(",")[0]+'</text></g>'});
-document.getElementById("map").innerHTML=h;
-document.getElementById("plist").innerHTML=PLACES.map((p,i)=>show[p.t]?'<button class="pi'+(i===sel?' on':'')+'" data-i="'+i+'">'+p.n+'<small>'+(p.t==="country"?"Country":"City")+', '+p.g.toLowerCase()+', '+p.s.toLowerCase()+'</small></button>':'').join("");
-document.getElementById("det").textContent=sel>=0?PLACES[sel].note:"Select a place for its status. Outlines are simplified and positions approximate."}
-function pick(e){const t=e.target.closest("[data-i]");if(t){sel=+t.dataset.i;drawMap()}}
-document.getElementById("map").addEventListener("click",pick);
-document.getElementById("plist").addEventListener("click",pick);
-document.getElementById("map").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e)}});
-[["fc","country"],["fw","city"]].forEach(a=>{const b=document.getElementById(a[0]);b.onclick=()=>{show[a[1]]=!show[a[1]];b.setAttribute("aria-pressed",show[a[1]]);drawMap()}});
-function view(m){document.getElementById("bview").hidden=m;document.getElementById("mview").hidden=!m;
-document.getElementById("vb").setAttribute("aria-pressed",!m);document.getElementById("vm").setAttribute("aria-pressed",m)}
-
-drawMap();
-
-/* Fit the 1440x900 stage to any window */
-function fit(){const s=Math.min(innerWidth/1440,innerHeight/900);document.getElementById("stage").style.transform="translate(-50%,-50%) scale("+s+")"}
-addEventListener("resize",fit);fit();
-</script>
-
-
-</body></html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>sky garden.earth: badge dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sky garden.earth</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&amp;family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--g1:#cfe3f2;--g2:#fbe3cc;--g3:#f4b98e;--ink:#14243a;--mute:#4d5f75;--panel:rgba(255,255,255,.66);--line:rgba(20,36,58,.2);--gold:#a86a08;--gold2:#e9b44c;--teal:#0e7c86;
---serif:"Lora",Georgia,serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#070b26;--g2:#1c2766;--g3:#d9743a;--ink:#f6efe2;--mute:#b7c0dc;--panel:rgba(9,14,46,.58);--line:rgba(255,255,255,.22);--gold:#f0c46a;--gold2:#f0c46a;--teal:#67d6d9}}
-:root[data-theme="dark"]{--g1:#070b26;--g2:#1c2766;--g3:#d9743a;--ink:#f6efe2;--mute:#b7c0dc;--panel:rgba(9,14,46,.58);--line:rgba(255,255,255,.22);--gold:#f0c46a;--gold2:#f0c46a;--teal:#67d6d9}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--g1:#cfe3f2;--g2:#fbe3cc;--g3:#f4b98e;--ink:#14243a;--mute:#4d5f75;--panel:rgba(255,255,255,.7);--line:rgba(20,36,58,.2);--gold:#a86a08;--teal:#0e7c86;--grey:#7a8696;--land:rgba(20,36,58,.2);--tape:#f0b429;
+--serif:"Lora",Georgia,serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#070b26;--g2:#1c2766;--g3:#d9743a;--ink:#f6efe2;--mute:#b7c0dc;--panel:rgba(9,14,46,.62);--line:rgba(255,255,255,.22);--gold:#f0c46a;--teal:#67d6d9;--grey:#8794a8;--land:rgba(255,255,255,.14)}}
+:root[data-theme="dark"]{--g1:#070b26;--g2:#1c2766;--g3:#d9743a;--ink:#f6efe2;--mute:#b7c0dc;--panel:rgba(9,14,46,.62);--line:rgba(255,255,255,.22);--gold:#f0c46a;--teal:#67d6d9;--grey:#8794a8;--land:rgba(255,255,255,.14)}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:linear-gradient(180deg,var(--g1),var(--g2) 62%,var(--g3));color:var(--ink);font:16px/1.45 var(--sans);overflow:hidden;position:relative}
-#stage{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform-origin:center;padding:40px 48px;display:flex;flex-direction:column;gap:20px}
-#stage:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 40% at 50% 100%,rgba(255,200,120,.55),transparent 70%)}
-.top{display:flex;justify-content:space-between;align-items:flex-end}
-.brand{font:600 52px/1 var(--serif);letter-spacing:-.01em}
-.brand small{display:block;margin-top:10px;font:400 19px var(--sans);color:var(--mute);letter-spacing:0}
+html{background:var(--g2)}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--g1),var(--g2) 55%,var(--g3));background-attachment:fixed;color:var(--ink);font:16px/1.5 var(--sans)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 24px 0}
+a{color:var(--teal)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+h1{font:600 clamp(2rem,5vw,3rem)/1 var(--serif);margin:0;letter-spacing:-.01em}
+.sub{margin:8px 0 0;font-size:1.1rem;color:var(--mute)}
 .date{text-align:right}
-.year{font:600 92px/.9 var(--serif)}
-.day{font:500 22px var(--sans);color:var(--mute);margin-top:6px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px;backdrop-filter:blur(6px)}
-.stats{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;height:236px}
-.lab{font:500 18px var(--sans);color:var(--mute)}
-.num{font:600 84px/1 var(--serif);color:var(--teal)}
-.row{display:flex;align-items:flex-end;gap:22px}
-.gauge{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--line),var(--teal));margin:34px 0 8px}
+.year{font:600 clamp(2.6rem,7vw,4.2rem)/.9 var(--serif)}
+.dm{font:500 1.3rem var(--sans);color:var(--mute);margin-top:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 22px;backdrop-filter:blur(6px)}
+h2{font:600 1.4rem/1.15 var(--serif);margin:0 0 6px}
+.lab{font:500 .98rem var(--sans);color:var(--mute)}
+.num{font:600 3.2rem/1 var(--serif);color:var(--teal)}
+.grid2{display:grid;gap:18px;grid-template-columns:1fr 1fr;margin-bottom:18px}
+.row{display:flex;align-items:center;gap:20px}
+.gauge{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--line),var(--teal));margin:32px 0 6px}
 .gauge i{position:absolute;top:-8px;bottom:-8px;width:4px;border-radius:2px;background:var(--ink)}
-.gauge b{position:absolute;top:-34px;transform:translateX(-50%);font:700 15px var(--sans);white-space:nowrap}
-.ticks{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
-.planets{display:flex;gap:14px;margin-top:20px;align-items:flex-end}
-.pl{text-align:center;font-size:13px;color:var(--mute)}
-.pl span{display:block;border-radius:50%;margin:0 auto 6px;border:2px dashed var(--line)}
+.gauge b{position:absolute;top:-30px;transform:translateX(-50%);font:700 .85rem var(--sans);white-space:nowrap}
+.ticks{display:flex;justify-content:space-between;font-size:.82rem;color:var(--mute)}
+.planets{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.pl{text-align:center;font-size:.72rem;color:var(--mute)}
+.pl span{display:block;border-radius:50%;margin:0 auto 4px;border:2px dashed var(--line)}
 .pl.home span{border:0;background:radial-gradient(circle at 35% 30%,#8fe0ff,#1f6fb5 55%,#1c8a4d 80%)}
-.badges{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.badges h2{font:600 28px/1.1 var(--serif);margin:0 0 4px}
-.slots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
-.slot{text-align:center}
-.slot svg{width:132px;height:132px;display:block;margin:0 auto 8px}
-.slot b{display:block;font:700 18px var(--sans)}
-.slot .st{font-size:15px;color:var(--mute)}
-.slot .cand{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.35}
-.hex{fill:none;stroke:var(--gold);stroke-width:3;stroke-dasharray:7 7}
-.won .hex{fill:url(#gold);stroke:var(--gold);stroke-dasharray:none}
-.ico{fill:none;stroke:var(--gold);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-.won .ico{stroke:#3a2503}
-.foot{font-size:14px;color:var(--mute);display:flex;justify-content:space-between}
-[hidden]{display:none!important}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
-.seg button{font:500 17px var(--sans);color:var(--mute);background:none;border:0;padding:10px 22px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--g2)}
-button:focus-visible,.mk:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.mapview{flex:1;min-height:0;display:grid;grid-template-columns:1fr 330px;gap:16px;padding:14px}
-#map{width:100%;height:100%;min-height:0}
-.land{fill:rgba(20,36,58,.2);stroke:rgba(20,36,58,.3);stroke-width:.3}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .land{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.28)}}
-:root[data-theme="dark"] .land{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.28)}
-.grat{stroke:var(--line);stroke-width:.2;stroke-dasharray:1 2}
-.mk{cursor:pointer}.mk .sh{stroke:var(--gold);stroke-width:1.2}.mk.city .sh{stroke:var(--teal)}
-.mk.ver .sh{fill:var(--gold)}.mk.city.ver .sh{fill:var(--teal)}.mk:not(.ver) .sh{fill:none;stroke-dasharray:2 1.6}
-.mlbl{font:500 5px var(--sans);fill:var(--ink)}
-.selring{fill:none;stroke:var(--ink);stroke-width:.6}
-.side{overflow:auto}
-.side h2{font:600 24px/1.1 var(--serif);margin:0 0 8px}
-.chips{display:flex;gap:8px;margin-bottom:10px}
-.chip{font:500 14px var(--sans);color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--g2)}
-.pi{display:block;width:100%;text-align:left;font:500 15px var(--sans);color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:6px;cursor:pointer}
-.pi small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-.pi.on{border-color:var(--gold);background:var(--panel)}
-.det{font-size:14px;color:var(--mute);margin-top:8px}
-#stage{padding:26px 48px;gap:14px}
-.brand{font-size:44px}.brand small{margin-top:6px;font-size:17px}
-.year{font-size:64px}.day{font-size:19px;margin-top:4px}
-.panel{padding:14px 22px}
-.stats{grid-template-columns:1fr 1fr;gap:14px;height:132px}
-.lab{font-size:16px}.num{font-size:52px}
-.gauge{margin:30px 0 6px}
-.planets{margin-top:0;gap:6px;flex:1}.pl{font-size:11px}
-.badges{flex:none;gap:14px}.badges h2{font-size:22px}
-.slots{gap:12px;margin-top:8px}
-.slot{display:flex;align-items:center;gap:10px;text-align:left}
-.slot svg{width:84px;height:84px;margin:0;flex:none}
-.slot b{font-size:16px}.slot .st{font-size:14px}.slot .cand{font-size:12px;margin-top:2px}
-.mapview{grid-template-columns:1fr 420px;gap:14px;padding:12px}
-#plist{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pi{margin:0}
-.side h2{font-size:20px;margin-bottom:6px}
-.foot{font-size:13px}
+.cols{display:grid;gap:18px;grid-template-columns:1fr 1.15fr;margin-bottom:18px}
+.left{display:flex;flex-direction:column;gap:18px}
+.medal{width:96px;height:96px;flex:none}
+.hex{stroke-width:3}
+.on .hex{fill:url(#green);stroke:#1e6b36}
+.off .hex{fill:rgba(122,134,150,.14);stroke:var(--grey);stroke-dasharray:7 7}
+.ico{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.on .ico{stroke:#f3f9ee}.off .ico{stroke:var(--grey)}
+.chips{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chips li{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.95rem;background:var(--panel)}
+.note{font-size:.82rem;color:var(--mute);margin:10px 0 0}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:1.4rem;line-height:1;color:var(--teal)}
+details[open] summary:after{content:"\2212"}
+details ul{margin:0;padding:0 14px 12px 32px;columns:2;column-gap:20px;font-size:.95rem}
+details li{margin-bottom:3px;break-inside:avoid}
+.mapbox{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:300px}
+.mapbox svg{display:block;width:100%;height:100%;min-height:300px}
+.land{fill:url(#hatch);stroke:var(--grey);stroke-width:.3;stroke-dasharray:1.5 1}
+.hline{stroke:var(--grey);stroke-width:1}
+.tape{position:absolute;left:-4%;right:-4%;top:50%;transform:translateY(-50%) rotate(-4deg);background:var(--tape);color:#1d1a10;text-align:center;padding:14px 12px;font:700 clamp(1.1rem,3vw,1.6rem) var(--sans);border-top:8px solid #1d1a10;border-bottom:8px solid #1d1a10;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.tape small{display:block;font:500 .9rem var(--sans);margin-top:2px}
+.tape a{color:#1d1a10}
+.health{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:10px}
+.hb{text-align:center}
+.hb svg{width:88px;height:88px}
+.hb b{display:block;font-size:1rem}
+.hb span{font-size:.85rem;color:var(--mute)}
+.sec{margin-bottom:18px}
+ol.news{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:1fr 1fr}
+ol.news li{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel)}
+.n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--g2);font:700 .85rem/28px var(--sans);text-align:center}
+.hl{font:500 1.02rem/1.35 var(--serif)}
+footer{margin-top:8px;padding:22px 24px 36px;text-align:center;border-top:1px solid var(--line);max-width:1240px;margin-left:auto;margin-right:auto;color:var(--mute)}
+footer a{font-weight:700}
+@media (max-width:860px){.grid2,.cols,ol.news{grid-template-columns:1fr}.health{grid-template-columns:1fr}.date{text-align:left}details ul{columns:1}}
 </style>
-<style>:is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}</style></head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>sky garden.earth: badge dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&amp;family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
-<style>
-:root{--g1:#cfe3f2;--g2:#fbe3cc;--g3:#f4b98e;--ink:#14243a;--mute:#4d5f75;--panel:rgba(255,255,255,.66);--line:rgba(20,36,58,.2);--gold:#a86a08;--gold2:#e9b44c;--teal:#0e7c86;
---serif:"Lora",Georgia,serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#070b26;--g2:#1c2766;--g3:#d9743a;--ink:#f6efe2;--mute:#b7c0dc;--panel:rgba(9,14,46,.58);--line:rgba(255,255,255,.22);--gold:#f0c46a;--gold2:#f0c46a;--teal:#67d6d9}}
-:root[data-theme="dark"]{--g1:#070b26;--g2:#1c2766;--g3:#d9743a;--ink:#f6efe2;--mute:#b7c0dc;--panel:rgba(9,14,46,.58);--line:rgba(255,255,255,.22);--gold:#f0c46a;--gold2:#f0c46a;--teal:#67d6d9}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:linear-gradient(180deg,var(--g1),var(--g2) 62%,var(--g3));color:var(--ink);font:16px/1.45 var(--sans);overflow:hidden;position:relative}
-#stage{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform-origin:center;padding:40px 48px;display:flex;flex-direction:column;gap:20px}
-#stage:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 40% at 50% 100%,rgba(255,200,120,.55),transparent 70%)}
-.top{display:flex;justify-content:space-between;align-items:flex-end}
-.brand{font:600 52px/1 var(--serif);letter-spacing:-.01em}
-.brand small{display:block;margin-top:10px;font:400 19px var(--sans);color:var(--mute);letter-spacing:0}
-.date{text-align:right}
-.year{font:600 92px/.9 var(--serif)}
-.day{font:500 22px var(--sans);color:var(--mute);margin-top:6px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px;backdrop-filter:blur(6px)}
-.stats{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;height:236px}
-.lab{font:500 18px var(--sans);color:var(--mute)}
-.num{font:600 84px/1 var(--serif);color:var(--teal)}
-.row{display:flex;align-items:flex-end;gap:22px}
-.gauge{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--line),var(--teal));margin:34px 0 8px}
-.gauge i{position:absolute;top:-8px;bottom:-8px;width:4px;border-radius:2px;background:var(--ink)}
-.gauge b{position:absolute;top:-34px;transform:translateX(-50%);font:700 15px var(--sans);white-space:nowrap}
-.ticks{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
-.planets{display:flex;gap:14px;margin-top:20px;align-items:flex-end}
-.pl{text-align:center;font-size:13px;color:var(--mute)}
-.pl span{display:block;border-radius:50%;margin:0 auto 6px;border:2px dashed var(--line)}
-.pl.home span{border:0;background:radial-gradient(circle at 35% 30%,#8fe0ff,#1f6fb5 55%,#1c8a4d 80%)}
-.badges{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.badges h2{font:600 28px/1.1 var(--serif);margin:0 0 4px}
-.slots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
-.slot{text-align:center}
-.slot svg{width:132px;height:132px;display:block;margin:0 auto 8px}
-.slot b{display:block;font:700 18px var(--sans)}
-.slot .st{font-size:15px;color:var(--mute)}
-.slot .cand{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.35}
-.hex{fill:none;stroke:var(--gold);stroke-width:3;stroke-dasharray:7 7}
-.won .hex{fill:url(#gold);stroke:var(--gold);stroke-dasharray:none}
-.ico{fill:none;stroke:var(--gold);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-.won .ico{stroke:#3a2503}
-.foot{font-size:14px;color:var(--mute);display:flex;justify-content:space-between}
-[hidden]{display:none!important}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
-.seg button{font:500 17px var(--sans);color:var(--mute);background:none;border:0;padding:10px 22px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--g2)}
-button:focus-visible,.mk:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.mapview{flex:1;min-height:0;display:grid;grid-template-columns:1fr 330px;gap:16px;padding:14px}
-#map{width:100%;height:100%;min-height:0}
-.land{fill:rgba(20,36,58,.2);stroke:rgba(20,36,58,.3);stroke-width:.3}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .land{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.28)}}
-:root[data-theme="dark"] .land{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.28)}
-.grat{stroke:var(--line);stroke-width:.2;stroke-dasharray:1 2}
-.mk{cursor:pointer}.mk .sh{stroke:var(--gold);stroke-width:1.2}.mk.city .sh{stroke:var(--teal)}
-.mk.ver .sh{fill:var(--gold)}.mk.city.ver .sh{fill:var(--teal)}.mk:not(.ver) .sh{fill:none;stroke-dasharray:2 1.6}
-.mlbl{font:500 5px var(--sans);fill:var(--ink)}
-.selring{fill:none;stroke:var(--ink);stroke-width:.6}
-.side{overflow:auto}
-.side h2{font:600 24px/1.1 var(--serif);margin:0 0 8px}
-.chips{display:flex;gap:8px;margin-bottom:10px}
-.chip{font:500 14px var(--sans);color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--g2)}
-.pi{display:block;width:100%;text-align:left;font:500 15px var(--sans);color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:6px;cursor:pointer}
-.pi small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-.pi.on{border-color:var(--gold);background:var(--panel)}
-.det{font-size:14px;color:var(--mute);margin-top:8px}
-#stage{padding:26px 48px;gap:14px}
-.brand{font-size:44px}.brand small{margin-top:6px;font-size:17px}
-.year{font-size:64px}.day{font-size:19px;margin-top:4px}
-.panel{padding:14px 22px}
-.stats{grid-template-columns:1fr 1fr;gap:14px;height:132px}
-.lab{font-size:16px}.num{font-size:52px}
-.gauge{margin:30px 0 6px}
-.planets{margin-top:0;gap:6px;flex:1}.pl{font-size:11px}
-.badges{flex:none;gap:14px}.badges h2{font-size:22px}
-.slots{gap:12px;margin-top:8px}
-.slot{display:flex;align-items:center;gap:10px;text-align:left}
-.slot svg{width:84px;height:84px;margin:0;flex:none}
-.slot b{font-size:16px}.slot .st{font-size:14px}.slot .cand{font-size:12px;margin-top:2px}
-.mapview{grid-template-columns:1fr 420px;gap:14px;padding:12px}
-#plist{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pi{margin:0}
-.side h2{font-size:20px;margin-bottom:6px}
-.foot{font-size:13px}
-</style>
-<style>:is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}</style>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>sky garden.earth: badge dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&amp;family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
-<style>
-:root{--g1:#cfe3f2;--g2:#fbe3cc;--g3:#f4b98e;--ink:#14243a;--mute:#4d5f75;--panel:rgba(255,255,255,.66);--line:rgba(20,36,58,.2);--gold:#a86a08;--gold2:#e9b44c;--teal:#0e7c86;
---serif:"Lora",Georgia,serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#070b26;--g2:#1c2766;--g3:#d9743a;--ink:#f6efe2;--mute:#b7c0dc;--panel:rgba(9,14,46,.58);--line:rgba(255,255,255,.22);--gold:#f0c46a;--gold2:#f0c46a;--teal:#67d6d9}}
-:root[data-theme="dark"]{--g1:#070b26;--g2:#1c2766;--g3:#d9743a;--ink:#f6efe2;--mute:#b7c0dc;--panel:rgba(9,14,46,.58);--line:rgba(255,255,255,.22);--gold:#f0c46a;--gold2:#f0c46a;--teal:#67d6d9}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:linear-gradient(180deg,var(--g1),var(--g2) 62%,var(--g3));color:var(--ink);font:16px/1.45 var(--sans);overflow:hidden;position:relative}
-#stage{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform-origin:center;padding:40px 48px;display:flex;flex-direction:column;gap:20px}
-#stage:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 40% at 50% 100%,rgba(255,200,120,.55),transparent 70%)}
-.top{display:flex;justify-content:space-between;align-items:flex-end}
-.brand{font:600 52px/1 var(--serif);letter-spacing:-.01em}
-.brand small{display:block;margin-top:10px;font:400 19px var(--sans);color:var(--mute);letter-spacing:0}
-.date{text-align:right}
-.year{font:600 92px/.9 var(--serif)}
-.day{font:500 22px var(--sans);color:var(--mute);margin-top:6px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px;backdrop-filter:blur(6px)}
-.stats{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;height:236px}
-.lab{font:500 18px var(--sans);color:var(--mute)}
-.num{font:600 84px/1 var(--serif);color:var(--teal)}
-.row{display:flex;align-items:flex-end;gap:22px}
-.gauge{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--line),var(--teal));margin:34px 0 8px}
-.gauge i{position:absolute;top:-8px;bottom:-8px;width:4px;border-radius:2px;background:var(--ink)}
-.gauge b{position:absolute;top:-34px;transform:translateX(-50%);font:700 15px var(--sans);white-space:nowrap}
-.ticks{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
-.planets{display:flex;gap:14px;margin-top:20px;align-items:flex-end}
-.pl{text-align:center;font-size:13px;color:var(--mute)}
-.pl span{display:block;border-radius:50%;margin:0 auto 6px;border:2px dashed var(--line)}
-.pl.home span{border:0;background:radial-gradient(circle at 35% 30%,#8fe0ff,#1f6fb5 55%,#1c8a4d 80%)}
-.badges{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.badges h2{font:600 28px/1.1 var(--serif);margin:0 0 4px}
-.slots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
-.slot{text-align:center}
-.slot svg{width:132px;height:132px;display:block;margin:0 auto 8px}
-.slot b{display:block;font:700 18px var(--sans)}
-.slot .st{font-size:15px;color:var(--mute)}
-.slot .cand{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.35}
-.hex{fill:none;stroke:var(--gold);stroke-width:3;stroke-dasharray:7 7}
-.won .hex{fill:url(#gold);stroke:var(--gold);stroke-dasharray:none}
-.ico{fill:none;stroke:var(--gold);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-.won .ico{stroke:#3a2503}
-.foot{font-size:14px;color:var(--mute);display:flex;justify-content:space-between}
-[hidden]{display:none!important}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
-.seg button{font:500 17px var(--sans);color:var(--mute);background:none;border:0;padding:10px 22px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--g2)}
-button:focus-visible,.mk:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.mapview{flex:1;min-height:0;display:grid;grid-template-columns:1fr 330px;gap:16px;padding:14px}
-#map{width:100%;height:100%;min-height:0}
-.land{fill:rgba(20,36,58,.2);stroke:rgba(20,36,58,.3);stroke-width:.3}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .land{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.28)}}
-:root[data-theme="dark"] .land{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.28)}
-.grat{stroke:var(--line);stroke-width:.2;stroke-dasharray:1 2}
-.mk{cursor:pointer}.mk .sh{stroke:var(--gold);stroke-width:1.2}.mk.city .sh{stroke:var(--teal)}
-.mk.ver .sh{fill:var(--gold)}.mk.city.ver .sh{fill:var(--teal)}.mk:not(.ver) .sh{fill:none;stroke-dasharray:2 1.6}
-.mlbl{font:500 5px var(--sans);fill:var(--ink)}
-.selring{fill:none;stroke:var(--ink);stroke-width:.6}
-.side{overflow:auto}
-.side h2{font:600 24px/1.1 var(--serif);margin:0 0 8px}
-.chips{display:flex;gap:8px;margin-bottom:10px}
-.chip{font:500 14px var(--sans);color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--g2)}
-.pi{display:block;width:100%;text-align:left;font:500 15px var(--sans);color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:6px;cursor:pointer}
-.pi small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-.pi.on{border-color:var(--gold);background:var(--panel)}
-.det{font-size:14px;color:var(--mute);margin-top:8px}
-#stage{padding:26px 48px;gap:14px}
-.brand{font-size:44px}.brand small{margin-top:6px;font-size:17px}
-.year{font-size:64px}.day{font-size:19px;margin-top:4px}
-.panel{padding:14px 22px}
-.stats{grid-template-columns:1fr 1fr;gap:14px;height:132px}
-.lab{font-size:16px}.num{font-size:52px}
-.gauge{margin:30px 0 6px}
-.planets{margin-top:0;gap:6px;flex:1}.pl{font-size:11px}
-.badges{flex:none;gap:14px}.badges h2{font-size:22px}
-.slots{gap:12px;margin-top:8px}
-.slot{display:flex;align-items:center;gap:10px;text-align:left}
-.slot svg{width:84px;height:84px;margin:0;flex:none}
-.slot b{font-size:16px}.slot .st{font-size:14px}.slot .cand{font-size:12px;margin-top:2px}
-.mapview{grid-template-columns:1fr 420px;gap:14px;padding:12px}
-#plist{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pi{margin:0}
-.side h2{font-size:20px;margin-bottom:6px}
-.foot{font-size:13px}
-</style>
-<style>:is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}</style></head>
+</head>
 <body>
-<div id="stage" style="transform: translate(-50%, -50%) scale(0.26);">
-<div class="top">
-<div class="brand">sky garden.earth<small>Human accomplishments dashboard</small></div>
-<div class="date"><div class="year" id="year">2026</div><div class="day" id="day">Friday 27 November</div></div>
-</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd48a"/><stop offset="1" stop-color="#1f7d3d"/></linearGradient>
+<pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="var(--land)"/><line x1="0" y1="0" x2="0" y2="4" class="hline"/></pattern>
+</defs></svg>
 
-<div class="stats">
+<div class="wrap">
+<header class="top">
+<div><h1>sky garden.earth</h1><p class="sub">Human accomplishments dashboard</p></div>
+<div class="date"><div class="year" id="year"></div><div class="dm" id="dm"></div></div>
+</header>
+
+<main>
+<section class="grid2" aria-label="Status">
 <div class="panel">
 <div class="lab">Kardashev scale level</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div></div><div style="flex:1"><div class="gauge"><i id="kmark" style="left: 73.0103%;"></i><b id="klbl" style="left: 73.0103%;">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div></div>
+<div class="row"><div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:.85rem"></div></div>
+<div style="flex:1"><div class="gauge"><i id="kmark"></i><b id="klbl">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div></div>
 </div>
 <div class="panel">
 <div class="lab">Planets colonized beyond Earth</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="pcount">0</div><div class="lab" style="font-size:13px">Earth is our only home</div></div><div class="planets" id="planets"><div class="pl"><span style="width:16px;height:16px"></span>Mercury</div><div class="pl"><span style="width:24px;height:24px"></span>Venus</div><div class="pl home"><span style="width:26px;height:26px"></span>Earth</div><div class="pl"><span style="width:20px;height:20px"></span>Mars</div><div class="pl"><span style="width:40px;height:40px"></span>Jupiter</div><div class="pl"><span style="width:36px;height:36px"></span>Saturn</div><div class="pl"><span style="width:28px;height:28px"></span>Uranus</div><div class="pl"><span style="width:28px;height:28px"></span>Neptune</div></div></div>
+<div class="row"><div><div class="num" id="pcount">0</div><div class="lab" style="font-size:.85rem">Earth is our only home</div></div><div class="planets" id="planets"></div></div>
 </div>
-</div>
+</section>
 
-<div class="badges" id="bview">
-<div class="panel"><h2>Net zero emissions</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="nz"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Bhutan, Suriname</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div></div></div>
-<div class="panel"><h2>Zero waste</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="zw"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Kamikatsu, Capannori</div></div></div></div>
-</div>
-
-<div class="mapview panel" id="mview">
-<svg id="map" viewBox="0 10 360 140" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Simplified world map of tracked places"><line class="grat" x1="0" y1="10" x2="0" y2="150"></line><line class="grat" x1="30" y1="10" x2="30" y2="150"></line><line class="grat" x1="60" y1="10" x2="60" y2="150"></line><line class="grat" x1="90" y1="10" x2="90" y2="150"></line><line class="grat" x1="120" y1="10" x2="120" y2="150"></line><line class="grat" x1="150" y1="10" x2="150" y2="150"></line><line class="grat" x1="180" y1="10" x2="180" y2="150"></line><line class="grat" x1="210" y1="10" x2="210" y2="150"></line><line class="grat" x1="240" y1="10" x2="240" y2="150"></line><line class="grat" x1="270" y1="10" x2="270" y2="150"></line><line class="grat" x1="300" y1="10" x2="300" y2="150"></line><line class="grat" x1="330" y1="10" x2="330" y2="150"></line><line class="grat" x1="360" y1="10" x2="360" y2="150"></line><line class="grat" x1="0" y1="150" x2="360" y2="150"></line><line class="grat" x1="0" y1="120" x2="360" y2="120"></line><line class="grat" x1="0" y1="90" x2="360" y2="90"></line><line class="grat" x1="0" y1="60" x2="360" y2="60"></line><line class="grat" x1="0" y1="30" x2="360" y2="30"></line><polygon class="land" points="12,24 24,19 40,20 55,20 85,18 98,21 100,27 86,31 90,38 100,38 102,32 110,30 118,33 124,38 114,45 110,48 104,52 99,59 100,65 97,61 90,60 83,63 83,68 90,69 93,69 92,74 97,75 97,80 102,82 100,83 95,80 88,76 83,74 75,70 70,66 63,58 56,50 56,42 45,32 30,30 15,30 18,26"></polygon><polygon class="land" points="125,30 135,30 160,20 160,8 120,8 110,14 125,22"></polygon><polygon class="land" points="102,82 108,78 118,80 128,85 130,90 145,96 141,105 138,113 132,116 122,127 115,132 112,142 108,144 106,135 108,120 110,108 104,104 99,95 100,90"></polygon><polygon class="land" points="171,53 171,47 178,47 179,44 175,42 182,39 188,36 189,33 192,34 194,36 202,35 204,30 202,25 197,21 185,28 185,32 194,22 205,19 220,22 225,22 240,21 250,17 260,17 280,13 295,16 320,18 340,20 360,22 360,25 350,30 342,32 335,40 322,38 320,44 310,48 308,55 302,50 302,60 300,66 290,70 288,78 285,81 280,77 280,85 284,89 278,82 277,73 272,69 268,68 260,75 257,82 253,73 250,68 247,65 237,65 236,63 230,60 228,61 231,65 236,66 237,66 232,73 223,78 219,69 215,62 214,59 216,54 210,54 207,53 206,50 203,50 202,53 200,50 196,52 192,48 188,46 183,47 180,51 175,54"></polygon><polygon class="land" points="163,69 170,61 174,54 190,53 191,57 200,59 212,59 214,62 223,78 231,78 222,92 220,105 215,114 212,119 200,125 197,120 192,107 193,96 189,86 172,86 163,76"></polygon><polygon class="land" points="294,112 302,108 310,102 316,102 322,101 326,109 333,116 330,127 320,128 312,122 295,124"></polygon><polygon class="land" points="310,58 315,55 320,50 322,46 325,47 320,54 314,57"></polygon><polygon class="land" points="175,40 181,39 178,32 174,34"></polygon><polygon class="land" points="352,124 358,128 354,131 348,136 350,133"></polygon><polygon class="land" points="224,115 230,105 227,103 223,112"></polygon><polygon class="land" points="311,91 321,93 330,100 321,99"></polygon><polygon class="land" points="289,89 297,83 299,89 295,94 290,93"></polygon><polygon class="land" points="275,85 278,86 286,95 282,94"></polygon><g class="mk country" data-i="0" tabindex="0" role="button" aria-label="Bhutan, Net zero emissions, Candidate"><circle class="sh" cx="270.4" cy="62.5" r="3"></circle><text class="mlbl" x="276.4" y="64.1" text-anchor="start">Bhutan</text></g><g class="mk country" data-i="1" tabindex="0" role="button" aria-label="Suriname, Net zero emissions, Candidate"><circle class="sh" cx="124" cy="86" r="3"></circle><text class="mlbl" x="130" y="87.6" text-anchor="start">Suriname</text></g><g class="mk city" data-i="2" tabindex="0" role="button" aria-label="Kamikatsu, Japan, Zero waste, Candidate"><rect class="sh" x="311.9" y="53.6" width="5" height="5" transform="rotate(45 314.4 56.1)"></rect><text class="mlbl" x="308.4" y="57.7" text-anchor="end">Kamikatsu</text></g><g class="mk city" data-i="3" tabindex="0" role="button" aria-label="Capannori, Italy, Zero waste, Candidate"><rect class="sh" x="188.07" y="43.65" width="5" height="5" transform="rotate(45 190.57 46.15)"></rect><text class="mlbl" x="196.57" y="47.75" text-anchor="start">Capannori</text></g></svg>
-<div class="side"><h2>Tracked places</h2>
-<div class="chips"><button class="chip" id="fc" aria-pressed="true">Net zero countries</button><button class="chip" id="fw" aria-pressed="true">Zero waste cities</button></div>
-<div id="plist"><button class="pi" data-i="0">Bhutan<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="1">Suriname<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="2">Kamikatsu, Japan<small>City, zero waste, candidate</small></button><button class="pi" data-i="3">Capannori, Italy<small>City, zero waste, candidate</small></button></div><div class="det" id="det">Select a place for its status. Outlines are simplified and positions approximate.</div></div>
-</div>
-
-<div class="foot"><span>Status: no badge has been verified yet. Candidates are frequently cited but unconfirmed.</span><span>Data: Kardashev estimate from about 20 TW of world power use</span></div>
-</div>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"></stop><stop offset="1" stop-color="#d79b25"></stop></linearGradient></defs></svg>
-
-<script>
-/* Edit this object as badges are verified and planets are settled. */
-const STATE={powerTW:20,colonized:0,
-badges:[
-{group:"nz",scope:"Country",icon:"leaf",holder:null,cand:"Bhutan, Suriname"},
-{group:"nz",scope:"City",icon:"leaf",holder:null,cand:"No clear candidate yet"},
-{group:"zw",scope:"Country",icon:"loop",holder:null,cand:"No clear candidate yet"},
-{group:"zw",scope:"City",icon:"loop",holder:null,cand:"Kamikatsu, Capannori"}]};
-const ICONS={
-leaf:'<path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"/><path class="ico" d="M40 92 L66 62"/>',
-loop:'<path class="ico" d="M82 50 A22 22 0 0 0 46 56"/><path class="ico" d="M74 46 L84 52 L78 62"/><path class="ico" d="M50 82 A22 22 0 0 0 86 76"/><path class="ico" d="M58 86 L48 80 L54 70"/>'};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function badge(b){const won=!!b.holder;
-return '<div class="slot'+(won?' won':'')+'"><svg viewBox="0 0 132 132" role="img" aria-label="'+b.scope+' badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"/>'+ICONS[b.icon]+'</svg>'+
-'<b>'+b.scope+' badge</b><div class="st">'+(won?'Held by '+esc(b.holder):'Unclaimed')+'</div>'+(won?'':'<div class="cand">Candidates: '+esc(b.cand)+'</div>')+'</div>'}
-["nz","zw"].forEach(g=>{document.getElementById(g).innerHTML=STATE.badges.filter(b=>b.group===g).map(badge).join("")});
-
-/* Kardashev */
-const k=(Math.log10(STATE.powerTW*1e12)-6)/10;
-document.getElementById("k").textContent=k.toFixed(2);
-document.getElementById("kcap").textContent="about "+STATE.powerTW+" TW of power in use";
-const pct=Math.min(100,k*100);
-document.getElementById("kmark").style.left=pct+"%";
-document.getElementById("klbl").style.left=Math.min(92,Math.max(8,pct))+"%";
-
-/* Planets */
-const P=[["Mercury",16],["Venus",24],["Earth",26],["Mars",20],["Jupiter",40],["Saturn",36],["Uranus",28],["Neptune",28]];
-document.getElementById("pcount").textContent=STATE.colonized;
-document.getElementById("planets").innerHTML=P.map(p=>'<div class="pl'+(p[0]==="Earth"?' home':'')+'"><span style="width:'+p[1]+'px;height:'+p[1]+'px"></span>'+p[0]+'</div>').join("");
-
-/* Date */
-function tick(){const d=new Date();
-document.getElementById("year").textContent=d.getFullYear();
-document.getElementById("day").textContent=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
-tick();setInterval(tick,60000);
-
-/* Map: simplified outlines, positions approximate. Set s:"Verified" to fill a marker. */
-const LAND=[
-"-168 66,-156 71,-140 70,-125 70,-95 72,-82 69,-80 63,-94 59,-90 52,-80 52,-78 58,-70 60,-62 57,-56 52,-66 45,-70 42,-76 38,-81 31,-80 25,-83 29,-90 30,-97 27,-97 22,-90 21,-87 21,-88 16,-83 15,-83 10,-78 8,-80 7,-85 10,-92 14,-97 16,-105 20,-110 24,-117 32,-124 40,-124 48,-135 58,-150 60,-165 60,-162 64",
-"-55 60,-45 60,-20 70,-20 82,-60 82,-70 76,-55 68",
-"-78 8,-72 12,-62 10,-52 5,-50 0,-35 -6,-39 -15,-42 -23,-48 -26,-58 -37,-65 -42,-68 -52,-72 -54,-74 -45,-72 -30,-70 -18,-76 -14,-81 -5,-80 0",
-"-9 37,-9 43,-2 43,-1 46,-5 48,2 51,8 54,9 57,12 56,14 54,22 55,24 60,22 65,17 69,5 62,5 58,14 68,25 71,40 68,45 68,60 69,70 73,80 73,100 77,115 74,140 72,160 70,180 68,180 65,170 60,162 58,155 50,142 52,140 46,130 42,128 35,122 40,122 30,120 24,110 20,108 12,105 9,100 13,100 5,104 1,98 8,97 17,92 21,88 22,80 15,77 8,73 17,70 22,67 25,57 25,56 27,50 30,48 29,51 25,56 24,57 24,52 17,43 12,39 21,35 28,34 31,36 36,30 36,27 37,26 40,23 40,22 37,20 40,16 38,12 42,8 44,3 43,0 39,-5 36",
-"-17 21,-10 29,-6 36,10 37,11 33,20 31,32 31,34 28,43 12,51 12,42 -2,40 -15,35 -24,32 -29,20 -35,17 -30,12 -17,13 -6,9 4,-8 4,-17 14",
-"114 -22,122 -18,130 -12,136 -12,142 -11,146 -19,153 -26,150 -37,140 -38,132 -32,115 -34",
-"130 32,135 35,140 40,142 44,145 43,140 36,134 33",
-"-5 50,1 51,-2 58,-6 56",
-"172 -34,178 -38,174 -41,168 -46,170 -43",
-"44 -25,50 -15,47 -13,43 -22",
-"131 -1,141 -3,150 -10,141 -9",
-"109 1,117 7,119 1,115 -4,110 -3",
-"95 5,98 4,106 -5,102 -4"];
-const PLACES=[
-{n:"Bhutan",t:"country",g:"Net zero emissions",lat:27.5,lon:90.4,s:"Candidate",note:"Frequently cited as carbon negative. Not yet verified."},
-{n:"Suriname",t:"country",g:"Net zero emissions",lat:4,lon:-56,s:"Candidate",note:"Frequently cited as carbon negative. Not yet verified."},
-{n:"Kamikatsu, Japan",t:"city",g:"Zero waste",lat:33.9,lon:134.4,s:"Candidate",note:"Zero waste declaration and a high reported recycling rate. Not yet verified."},
-{n:"Capannori, Italy",t:"city",g:"Zero waste",lat:43.85,lon:10.57,s:"Candidate",note:"Zero waste strategy adopted in the 2000s. Not yet verified."}];
-const show={country:true,city:true};let sel=-1;
-function drawMap(){let h="";
-for(let lo=-180;lo<=180;lo+=30)h+='<line class="grat" x1="'+(lo+180)+'" y1="10" x2="'+(lo+180)+'" y2="150"/>';
-for(let la=-60;la<=80;la+=30)h+='<line class="grat" x1="0" y1="'+(90-la)+'" x2="360" y2="'+(90-la)+'"/>';
-LAND.forEach(p=>{h+='<polygon class="land" points="'+p.split(",").map(q=>{const a=q.trim().split(" ");return (+a[0]+180)+","+(90-a[1])}).join(" ")+'"/>'});
-PLACES.forEach((p,i)=>{if(!show[p.t])return;const x=p.lon+180,y=90-p.lat,v=p.s==="Verified";
-h+='<g class="mk '+p.t+(v?' ver':'')+'" data-i="'+i+'" tabindex="0" role="button" aria-label="'+p.n+', '+p.g+', '+p.s+'">'+(i===sel?'<circle class="selring" cx="'+x+'" cy="'+y+'" r="6"/>':'')+
-(p.t==="country"?'<circle class="sh" cx="'+x+'" cy="'+y+'" r="3"/>':'<rect class="sh" x="'+(x-2.5)+'" y="'+(y-2.5)+'" width="5" height="5" transform="rotate(45 '+x+' '+y+')"/>')+
-'<text class="mlbl" x="'+(p.lon>100?x-6:x+6)+'" y="'+(y+1.6)+'" text-anchor="'+(p.lon>100?'end':'start')+'">'+p.n.split(",")[0]+'</text></g>'});
-document.getElementById("map").innerHTML=h;
-document.getElementById("plist").innerHTML=PLACES.map((p,i)=>show[p.t]?'<button class="pi'+(i===sel?' on':'')+'" data-i="'+i+'">'+p.n+'<small>'+(p.t==="country"?"Country":"City")+', '+p.g.toLowerCase()+', '+p.s.toLowerCase()+'</small></button>':'').join("");
-document.getElementById("det").textContent=sel>=0?PLACES[sel].note:"Select a place for its status. Outlines are simplified and positions approximate."}
-function pick(e){const t=e.target.closest("[data-i]");if(t){sel=+t.dataset.i;drawMap()}}
-document.getElementById("map").addEventListener("click",pick);
-document.getElementById("plist").addEventListener("click",pick);
-document.getElementById("map").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e)}});
-[["fc","country"],["fw","city"]].forEach(a=>{const b=document.getElementById(a[0]);b.onclick=()=>{show[a[1]]=!show[a[1]];b.setAttribute("aria-pressed",show[a[1]]);drawMap()}});
-function view(m){document.getElementById("bview").hidden=m;document.getElementById("mview").hidden=!m;
-document.getElementById("vb").setAttribute("aria-pressed",!m);document.getElementById("vm").setAttribute("aria-pressed",m)}
-
-drawMap();
-
-/* Fit the 1440x900 stage to any window */
-function fit(){const s=Math.min(innerWidth/1440,innerHeight/900);document.getElementById("stage").style.transform="translate(-50%,-50%) scale("+s+")"}
-addEventListener("resize",fit);fit();
-</script>
-
-
-</body>
-<div id="stage" style="transform: translate(-50%, -50%) scale(0.26);">
-<div class="top">
-<div class="brand">sky garden.earth<small>Human accomplishments dashboard</small></div>
-<div class="date"><div class="year" id="year">2026</div><div class="day" id="day">Friday 27 November</div></div>
-</div>
-
-<div class="stats">
-<div class="panel">
-<div class="lab">Kardashev scale level</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div></div><div style="flex:1"><div class="gauge"><i id="kmark" style="left: 73.0103%;"></i><b id="klbl" style="left: 73.0103%;">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div></div>
-</div>
-<div class="panel">
-<div class="lab">Planets colonized beyond Earth</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="pcount">0</div><div class="lab" style="font-size:13px">Earth is our only home</div></div><div class="planets" id="planets"><div class="pl"><span style="width:16px;height:16px"></span>Mercury</div><div class="pl"><span style="width:24px;height:24px"></span>Venus</div><div class="pl home"><span style="width:26px;height:26px"></span>Earth</div><div class="pl"><span style="width:20px;height:20px"></span>Mars</div><div class="pl"><span style="width:40px;height:40px"></span>Jupiter</div><div class="pl"><span style="width:36px;height:36px"></span>Saturn</div><div class="pl"><span style="width:28px;height:28px"></span>Uranus</div><div class="pl"><span style="width:28px;height:28px"></span>Neptune</div></div></div>
-</div>
-</div>
-
-<div class="badges" id="bview">
-<div class="panel"><h2>Net zero emissions</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="nz"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Bhutan, Suriname</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div></div></div>
-<div class="panel"><h2>Zero waste</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="zw"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Kamikatsu, Capannori</div></div></div></div>
-</div>
-
-<div class="mapview panel" id="mview">
-<svg id="map" viewBox="0 10 360 140" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Simplified world map of tracked places"><line class="grat" x1="0" y1="10" x2="0" y2="150"></line><line class="grat" x1="30" y1="10" x2="30" y2="150"></line><line class="grat" x1="60" y1="10" x2="60" y2="150"></line><line class="grat" x1="90" y1="10" x2="90" y2="150"></line><line class="grat" x1="120" y1="10" x2="120" y2="150"></line><line class="grat" x1="150" y1="10" x2="150" y2="150"></line><line class="grat" x1="180" y1="10" x2="180" y2="150"></line><line class="grat" x1="210" y1="10" x2="210" y2="150"></line><line class="grat" x1="240" y1="10" x2="240" y2="150"></line><line class="grat" x1="270" y1="10" x2="270" y2="150"></line><line class="grat" x1="300" y1="10" x2="300" y2="150"></line><line class="grat" x1="330" y1="10" x2="330" y2="150"></line><line class="grat" x1="360" y1="10" x2="360" y2="150"></line><line class="grat" x1="0" y1="150" x2="360" y2="150"></line><line class="grat" x1="0" y1="120" x2="360" y2="120"></line><line class="grat" x1="0" y1="90" x2="360" y2="90"></line><line class="grat" x1="0" y1="60" x2="360" y2="60"></line><line class="grat" x1="0" y1="30" x2="360" y2="30"></line><polygon class="land" points="12,24 24,19 40,20 55,20 85,18 98,21 100,27 86,31 90,38 100,38 102,32 110,30 118,33 124,38 114,45 110,48 104,52 99,59 100,65 97,61 90,60 83,63 83,68 90,69 93,69 92,74 97,75 97,80 102,82 100,83 95,80 88,76 83,74 75,70 70,66 63,58 56,50 56,42 45,32 30,30 15,30 18,26"></polygon><polygon class="land" points="125,30 135,30 160,20 160,8 120,8 110,14 125,22"></polygon><polygon class="land" points="102,82 108,78 118,80 128,85 130,90 145,96 141,105 138,113 132,116 122,127 115,132 112,142 108,144 106,135 108,120 110,108 104,104 99,95 100,90"></polygon><polygon class="land" points="171,53 171,47 178,47 179,44 175,42 182,39 188,36 189,33 192,34 194,36 202,35 204,30 202,25 197,21 185,28 185,32 194,22 205,19 220,22 225,22 240,21 250,17 260,17 280,13 295,16 320,18 340,20 360,22 360,25 350,30 342,32 335,40 322,38 320,44 310,48 308,55 302,50 302,60 300,66 290,70 288,78 285,81 280,77 280,85 284,89 278,82 277,73 272,69 268,68 260,75 257,82 253,73 250,68 247,65 237,65 236,63 230,60 228,61 231,65 236,66 237,66 232,73 223,78 219,69 215,62 214,59 216,54 210,54 207,53 206,50 203,50 202,53 200,50 196,52 192,48 188,46 183,47 180,51 175,54"></polygon><polygon class="land" points="163,69 170,61 174,54 190,53 191,57 200,59 212,59 214,62 223,78 231,78 222,92 220,105 215,114 212,119 200,125 197,120 192,107 193,96 189,86 172,86 163,76"></polygon><polygon class="land" points="294,112 302,108 310,102 316,102 322,101 326,109 333,116 330,127 320,128 312,122 295,124"></polygon><polygon class="land" points="310,58 315,55 320,50 322,46 325,47 320,54 314,57"></polygon><polygon class="land" points="175,40 181,39 178,32 174,34"></polygon><polygon class="land" points="352,124 358,128 354,131 348,136 350,133"></polygon><polygon class="land" points="224,115 230,105 227,103 223,112"></polygon><polygon class="land" points="311,91 321,93 330,100 321,99"></polygon><polygon class="land" points="289,89 297,83 299,89 295,94 290,93"></polygon><polygon class="land" points="275,85 278,86 286,95 282,94"></polygon><g class="mk country" data-i="0" tabindex="0" role="button" aria-label="Bhutan, Net zero emissions, Candidate"><circle class="sh" cx="270.4" cy="62.5" r="3"></circle><text class="mlbl" x="276.4" y="64.1" text-anchor="start">Bhutan</text></g><g class="mk country" data-i="1" tabindex="0" role="button" aria-label="Suriname, Net zero emissions, Candidate"><circle class="sh" cx="124" cy="86" r="3"></circle><text class="mlbl" x="130" y="87.6" text-anchor="start">Suriname</text></g><g class="mk city" data-i="2" tabindex="0" role="button" aria-label="Kamikatsu, Japan, Zero waste, Candidate"><rect class="sh" x="311.9" y="53.6" width="5" height="5" transform="rotate(45 314.4 56.1)"></rect><text class="mlbl" x="308.4" y="57.7" text-anchor="end">Kamikatsu</text></g><g class="mk city" data-i="3" tabindex="0" role="button" aria-label="Capannori, Italy, Zero waste, Candidate"><rect class="sh" x="188.07" y="43.65" width="5" height="5" transform="rotate(45 190.57 46.15)"></rect><text class="mlbl" x="196.57" y="47.75" text-anchor="start">Capannori</text></g></svg>
-<div class="side"><h2>Tracked places</h2>
-<div class="chips"><button class="chip" id="fc" aria-pressed="true">Net zero countries</button><button class="chip" id="fw" aria-pressed="true">Zero waste cities</button></div>
-<div id="plist"><button class="pi" data-i="0">Bhutan<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="1">Suriname<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="2">Kamikatsu, Japan<small>City, zero waste, candidate</small></button><button class="pi" data-i="3">Capannori, Italy<small>City, zero waste, candidate</small></button></div><div class="det" id="det">Select a place for its status. Outlines are simplified and positions approximate.</div></div>
-</div>
-
-<div class="foot"><span>Status: no badge has been verified yet. Candidates are frequently cited but unconfirmed.</span><span>Data: Kardashev estimate from about 20 TW of world power use</span></div>
-</div>
-<<pseudo>></<pseudo>>
-<div class="top">
-<div class="brand">sky garden.earth<small>Human accomplishments dashboard</small></div>
-<div class="date"><div class="year" id="year">2026</div><div class="day" id="day">Friday 27 November</div></div>
-</div>
-<div class="brand">sky garden.earth<small>Human accomplishments dashboard</small></div>
-sky garden.earth
-<small>Human accomplishments dashboard</small>
-<div class="brand">sky garden.earth<small>Human accomplishments dashboard</small></div>
-<div class="date"><div class="year" id="year">2026</div><div class="day" id="day">Friday 27 November</div></div>
-<div class="top">
-<div class="brand">sky garden.earth<small>Human accomplishments dashboard</small></div>
-<div class="date"><div class="year" id="year">2026</div><div class="day" id="day">Friday 27 November</div></div>
-</div>
-<div class="stats">
-<div class="panel">
-<div class="lab">Kardashev scale level</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div></div><div style="flex:1"><div class="gauge"><i id="kmark" style="left: 73.0103%;"></i><b id="klbl" style="left: 73.0103%;">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div></div>
-</div>
-<div class="panel">
-<div class="lab">Planets colonized beyond Earth</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="pcount">0</div><div class="lab" style="font-size:13px">Earth is our only home</div></div><div class="planets" id="planets"><div class="pl"><span style="width:16px;height:16px"></span>Mercury</div><div class="pl"><span style="width:24px;height:24px"></span>Venus</div><div class="pl home"><span style="width:26px;height:26px"></span>Earth</div><div class="pl"><span style="width:20px;height:20px"></span>Mars</div><div class="pl"><span style="width:40px;height:40px"></span>Jupiter</div><div class="pl"><span style="width:36px;height:36px"></span>Saturn</div><div class="pl"><span style="width:28px;height:28px"></span>Uranus</div><div class="pl"><span style="width:28px;height:28px"></span>Neptune</div></div></div>
-</div>
-</div>
-<div class="panel">
-<div class="lab">Kardashev scale level</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div></div><div style="flex:1"><div class="gauge"><i id="kmark" style="left: 73.0103%;"></i><b id="klbl" style="left: 73.0103%;">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div></div>
-</div>
-<div class="lab">Kardashev scale level</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div></div><div style="flex:1"><div class="gauge"><i id="kmark" style="left: 73.0103%;"></i><b id="klbl" style="left: 73.0103%;">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div></div>
-<div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div></div>
-<div class="num" id="k">0.73</div>
-<div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div>
-<div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div></div>
-<div style="flex:1"><div class="gauge"><i id="kmark" style="left: 73.0103%;"></i><b id="klbl" style="left: 73.0103%;">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div></div><div style="flex:1"><div class="gauge"><i id="kmark" style="left: 73.0103%;"></i><b id="klbl" style="left: 73.0103%;">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div></div>
-<div class="panel">
-<div class="lab">Kardashev scale level</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div></div><div style="flex:1"><div class="gauge"><i id="kmark" style="left: 73.0103%;"></i><b id="klbl" style="left: 73.0103%;">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div></div>
-</div>
-<div class="panel">
-<div class="lab">Planets colonized beyond Earth</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="pcount">0</div><div class="lab" style="font-size:13px">Earth is our only home</div></div><div class="planets" id="planets"><div class="pl"><span style="width:16px;height:16px"></span>Mercury</div><div class="pl"><span style="width:24px;height:24px"></span>Venus</div><div class="pl home"><span style="width:26px;height:26px"></span>Earth</div><div class="pl"><span style="width:20px;height:20px"></span>Mars</div><div class="pl"><span style="width:40px;height:40px"></span>Jupiter</div><div class="pl"><span style="width:36px;height:36px"></span>Saturn</div><div class="pl"><span style="width:28px;height:28px"></span>Uranus</div><div class="pl"><span style="width:28px;height:28px"></span>Neptune</div></div></div>
-</div>
-<div class="stats">
-<div class="panel">
-<div class="lab">Kardashev scale level</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div></div><div style="flex:1"><div class="gauge"><i id="kmark" style="left: 73.0103%;"></i><b id="klbl" style="left: 73.0103%;">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div></div>
-</div>
-<div class="panel">
-<div class="lab">Planets colonized beyond Earth</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="pcount">0</div><div class="lab" style="font-size:13px">Earth is our only home</div></div><div class="planets" id="planets"><div class="pl"><span style="width:16px;height:16px"></span>Mercury</div><div class="pl"><span style="width:24px;height:24px"></span>Venus</div><div class="pl home"><span style="width:26px;height:26px"></span>Earth</div><div class="pl"><span style="width:20px;height:20px"></span>Mars</div><div class="pl"><span style="width:40px;height:40px"></span>Jupiter</div><div class="pl"><span style="width:36px;height:36px"></span>Saturn</div><div class="pl"><span style="width:28px;height:28px"></span>Uranus</div><div class="pl"><span style="width:28px;height:28px"></span>Neptune</div></div></div>
-</div>
-</div>
-<div class="badges" id="bview">
-<div class="panel"><h2>Net zero emissions</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="nz"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Bhutan, Suriname</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div></div></div>
-<div class="panel"><h2>Zero waste</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="zw"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Kamikatsu, Capannori</div></div></div></div>
-</div>
-<div class="panel"><h2>Net zero emissions</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="nz"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Bhutan, Suriname</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div></div></div>
+<section class="cols">
+<div class="left">
+<div class="panel on" id="nz">
 <h2>Net zero emissions</h2>
-<div class="lab">First verified claim holds the badge</div>
-<div class="slots" id="nz"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Bhutan, Suriname</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div></div>
-<div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Bhutan, Suriname</div></div>
-<svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg>
-<b>Country badge</b>
-<div class="st">Unclaimed</div>
-<div class="cand">Candidates: Bhutan, Suriname</div>
-<div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Bhutan, Suriname</div></div>
-<div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div>
-<div class="slots" id="nz"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Bhutan, Suriname</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div></div>
-<div class="panel"><h2>Net zero emissions</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="nz"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Bhutan, Suriname</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div></div></div>
-<div class="panel"><h2>Zero waste</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="zw"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Kamikatsu, Capannori</div></div></div></div>
-<div class="badges" id="bview">
-<div class="panel"><h2>Net zero emissions</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="nz"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Bhutan, Suriname</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div></div></div>
-<div class="panel"><h2>Zero waste</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="zw"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Kamikatsu, Capannori</div></div></div></div>
+<div class="row" style="align-items:flex-start">
+<div style="text-align:center"><svg class="medal" viewBox="0 0 132 132" role="img" aria-label="Green leaf country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"/><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"/><path class="ico" d="M40 92 L66 62"/></svg><div class="lab" style="font-size:.85rem">Country badge</div></div>
+<ul class="chips" id="countries" style="margin-top:2px"></ul>
 </div>
-<div class="mapview panel" id="mview">
-<svg id="map" viewBox="0 10 360 140" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Simplified world map of tracked places"><line class="grat" x1="0" y1="10" x2="0" y2="150"></line><line class="grat" x1="30" y1="10" x2="30" y2="150"></line><line class="grat" x1="60" y1="10" x2="60" y2="150"></line><line class="grat" x1="90" y1="10" x2="90" y2="150"></line><line class="grat" x1="120" y1="10" x2="120" y2="150"></line><line class="grat" x1="150" y1="10" x2="150" y2="150"></line><line class="grat" x1="180" y1="10" x2="180" y2="150"></line><line class="grat" x1="210" y1="10" x2="210" y2="150"></line><line class="grat" x1="240" y1="10" x2="240" y2="150"></line><line class="grat" x1="270" y1="10" x2="270" y2="150"></line><line class="grat" x1="300" y1="10" x2="300" y2="150"></line><line class="grat" x1="330" y1="10" x2="330" y2="150"></line><line class="grat" x1="360" y1="10" x2="360" y2="150"></line><line class="grat" x1="0" y1="150" x2="360" y2="150"></line><line class="grat" x1="0" y1="120" x2="360" y2="120"></line><line class="grat" x1="0" y1="90" x2="360" y2="90"></line><line class="grat" x1="0" y1="60" x2="360" y2="60"></line><line class="grat" x1="0" y1="30" x2="360" y2="30"></line><polygon class="land" points="12,24 24,19 40,20 55,20 85,18 98,21 100,27 86,31 90,38 100,38 102,32 110,30 118,33 124,38 114,45 110,48 104,52 99,59 100,65 97,61 90,60 83,63 83,68 90,69 93,69 92,74 97,75 97,80 102,82 100,83 95,80 88,76 83,74 75,70 70,66 63,58 56,50 56,42 45,32 30,30 15,30 18,26"></polygon><polygon class="land" points="125,30 135,30 160,20 160,8 120,8 110,14 125,22"></polygon><polygon class="land" points="102,82 108,78 118,80 128,85 130,90 145,96 141,105 138,113 132,116 122,127 115,132 112,142 108,144 106,135 108,120 110,108 104,104 99,95 100,90"></polygon><polygon class="land" points="171,53 171,47 178,47 179,44 175,42 182,39 188,36 189,33 192,34 194,36 202,35 204,30 202,25 197,21 185,28 185,32 194,22 205,19 220,22 225,22 240,21 250,17 260,17 280,13 295,16 320,18 340,20 360,22 360,25 350,30 342,32 335,40 322,38 320,44 310,48 308,55 302,50 302,60 300,66 290,70 288,78 285,81 280,77 280,85 284,89 278,82 277,73 272,69 268,68 260,75 257,82 253,73 250,68 247,65 237,65 236,63 230,60 228,61 231,65 236,66 237,66 232,73 223,78 219,69 215,62 214,59 216,54 210,54 207,53 206,50 203,50 202,53 200,50 196,52 192,48 188,46 183,47 180,51 175,54"></polygon><polygon class="land" points="163,69 170,61 174,54 190,53 191,57 200,59 212,59 214,62 223,78 231,78 222,92 220,105 215,114 212,119 200,125 197,120 192,107 193,96 189,86 172,86 163,76"></polygon><polygon class="land" points="294,112 302,108 310,102 316,102 322,101 326,109 333,116 330,127 320,128 312,122 295,124"></polygon><polygon class="land" points="310,58 315,55 320,50 322,46 325,47 320,54 314,57"></polygon><polygon class="land" points="175,40 181,39 178,32 174,34"></polygon><polygon class="land" points="352,124 358,128 354,131 348,136 350,133"></polygon><polygon class="land" points="224,115 230,105 227,103 223,112"></polygon><polygon class="land" points="311,91 321,93 330,100 321,99"></polygon><polygon class="land" points="289,89 297,83 299,89 295,94 290,93"></polygon><polygon class="land" points="275,85 278,86 286,95 282,94"></polygon><g class="mk country" data-i="0" tabindex="0" role="button" aria-label="Bhutan, Net zero emissions, Candidate"><circle class="sh" cx="270.4" cy="62.5" r="3"></circle><text class="mlbl" x="276.4" y="64.1" text-anchor="start">Bhutan</text></g><g class="mk country" data-i="1" tabindex="0" role="button" aria-label="Suriname, Net zero emissions, Candidate"><circle class="sh" cx="124" cy="86" r="3"></circle><text class="mlbl" x="130" y="87.6" text-anchor="start">Suriname</text></g><g class="mk city" data-i="2" tabindex="0" role="button" aria-label="Kamikatsu, Japan, Zero waste, Candidate"><rect class="sh" x="311.9" y="53.6" width="5" height="5" transform="rotate(45 314.4 56.1)"></rect><text class="mlbl" x="308.4" y="57.7" text-anchor="end">Kamikatsu</text></g><g class="mk city" data-i="3" tabindex="0" role="button" aria-label="Capannori, Italy, Zero waste, Candidate"><rect class="sh" x="188.07" y="43.65" width="5" height="5" transform="rotate(45 190.57 46.15)"></rect><text class="mlbl" x="196.57" y="47.75" text-anchor="start">Capannori</text></g></svg>
-<div class="side"><h2>Tracked places</h2>
-<div class="chips"><button class="chip" id="fc" aria-pressed="true">Net zero countries</button><button class="chip" id="fw" aria-pressed="true">Zero waste cities</button></div>
-<div id="plist"><button class="pi" data-i="0">Bhutan<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="1">Suriname<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="2">Kamikatsu, Japan<small>City, zero waste, candidate</small></button><button class="pi" data-i="3">Capannori, Italy<small>City, zero waste, candidate</small></button></div><div class="det" id="det">Select a place for its status. Outlines are simplified and positions approximate.</div></div>
-</div>
-<svg id="map" viewBox="0 10 360 140" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Simplified world map of tracked places"><line class="grat" x1="0" y1="10" x2="0" y2="150"></line><line class="grat" x1="30" y1="10" x2="30" y2="150"></line><line class="grat" x1="60" y1="10" x2="60" y2="150"></line><line class="grat" x1="90" y1="10" x2="90" y2="150"></line><line class="grat" x1="120" y1="10" x2="120" y2="150"></line><line class="grat" x1="150" y1="10" x2="150" y2="150"></line><line class="grat" x1="180" y1="10" x2="180" y2="150"></line><line class="grat" x1="210" y1="10" x2="210" y2="150"></line><line class="grat" x1="240" y1="10" x2="240" y2="150"></line><line class="grat" x1="270" y1="10" x2="270" y2="150"></line><line class="grat" x1="300" y1="10" x2="300" y2="150"></line><line class="grat" x1="330" y1="10" x2="330" y2="150"></line><line class="grat" x1="360" y1="10" x2="360" y2="150"></line><line class="grat" x1="0" y1="150" x2="360" y2="150"></line><line class="grat" x1="0" y1="120" x2="360" y2="120"></line><line class="grat" x1="0" y1="90" x2="360" y2="90"></line><line class="grat" x1="0" y1="60" x2="360" y2="60"></line><line class="grat" x1="0" y1="30" x2="360" y2="30"></line><polygon class="land" points="12,24 24,19 40,20 55,20 85,18 98,21 100,27 86,31 90,38 100,38 102,32 110,30 118,33 124,38 114,45 110,48 104,52 99,59 100,65 97,61 90,60 83,63 83,68 90,69 93,69 92,74 97,75 97,80 102,82 100,83 95,80 88,76 83,74 75,70 70,66 63,58 56,50 56,42 45,32 30,30 15,30 18,26"></polygon><polygon class="land" points="125,30 135,30 160,20 160,8 120,8 110,14 125,22"></polygon><polygon class="land" points="102,82 108,78 118,80 128,85 130,90 145,96 141,105 138,113 132,116 122,127 115,132 112,142 108,144 106,135 108,120 110,108 104,104 99,95 100,90"></polygon><polygon class="land" points="171,53 171,47 178,47 179,44 175,42 182,39 188,36 189,33 192,34 194,36 202,35 204,30 202,25 197,21 185,28 185,32 194,22 205,19 220,22 225,22 240,21 250,17 260,17 280,13 295,16 320,18 340,20 360,22 360,25 350,30 342,32 335,40 322,38 320,44 310,48 308,55 302,50 302,60 300,66 290,70 288,78 285,81 280,77 280,85 284,89 278,82 277,73 272,69 268,68 260,75 257,82 253,73 250,68 247,65 237,65 236,63 230,60 228,61 231,65 236,66 237,66 232,73 223,78 219,69 215,62 214,59 216,54 210,54 207,53 206,50 203,50 202,53 200,50 196,52 192,48 188,46 183,47 180,51 175,54"></polygon><polygon class="land" points="163,69 170,61 174,54 190,53 191,57 200,59 212,59 214,62 223,78 231,78 222,92 220,105 215,114 212,119 200,125 197,120 192,107 193,96 189,86 172,86 163,76"></polygon><polygon class="land" points="294,112 302,108 310,102 316,102 322,101 326,109 333,116 330,127 320,128 312,122 295,124"></polygon><polygon class="land" points="310,58 315,55 320,50 322,46 325,47 320,54 314,57"></polygon><polygon class="land" points="175,40 181,39 178,32 174,34"></polygon><polygon class="land" points="352,124 358,128 354,131 348,136 350,133"></polygon><polygon class="land" points="224,115 230,105 227,103 223,112"></polygon><polygon class="land" points="311,91 321,93 330,100 321,99"></polygon><polygon class="land" points="289,89 297,83 299,89 295,94 290,93"></polygon><polygon class="land" points="275,85 278,86 286,95 282,94"></polygon><g class="mk country" data-i="0" tabindex="0" role="button" aria-label="Bhutan, Net zero emissions, Candidate"><circle class="sh" cx="270.4" cy="62.5" r="3"></circle><text class="mlbl" x="276.4" y="64.1" text-anchor="start">Bhutan</text></g><g class="mk country" data-i="1" tabindex="0" role="button" aria-label="Suriname, Net zero emissions, Candidate"><circle class="sh" cx="124" cy="86" r="3"></circle><text class="mlbl" x="130" y="87.6" text-anchor="start">Suriname</text></g><g class="mk city" data-i="2" tabindex="0" role="button" aria-label="Kamikatsu, Japan, Zero waste, Candidate"><rect class="sh" x="311.9" y="53.6" width="5" height="5" transform="rotate(45 314.4 56.1)"></rect><text class="mlbl" x="308.4" y="57.7" text-anchor="end">Kamikatsu</text></g><g class="mk city" data-i="3" tabindex="0" role="button" aria-label="Capannori, Italy, Zero waste, Candidate"><rect class="sh" x="188.07" y="43.65" width="5" height="5" transform="rotate(45 190.57 46.15)"></rect><text class="mlbl" x="196.57" y="47.75" text-anchor="start">Capannori</text></g></svg>
-<line class="grat" x1="0" y1="10" x2="0" y2="150"></line>
-<line class="grat" x1="30" y1="10" x2="30" y2="150"></line>
-<line class="grat" x1="60" y1="10" x2="60" y2="150"></line>
-<line class="grat" x1="90" y1="10" x2="90" y2="150"></line>
-<line class="grat" x1="120" y1="10" x2="120" y2="150"></line>
-<line class="grat" x1="150" y1="10" x2="150" y2="150"></line>
-<line class="grat" x1="180" y1="10" x2="180" y2="150"></line>
-<line class="grat" x1="210" y1="10" x2="210" y2="150"></line>
-<line class="grat" x1="240" y1="10" x2="240" y2="150"></line>
-<line class="grat" x1="270" y1="10" x2="270" y2="150"></line>
-<line class="grat" x1="300" y1="10" x2="300" y2="150"></line>
-<line class="grat" x1="330" y1="10" x2="330" y2="150"></line>
-<line class="grat" x1="360" y1="10" x2="360" y2="150"></line>
-<line class="grat" x1="0" y1="150" x2="360" y2="150"></line>
-<line class="grat" x1="0" y1="120" x2="360" y2="120"></line>
-<line class="grat" x1="0" y1="90" x2="360" y2="90"></line>
-<line class="grat" x1="0" y1="60" x2="360" y2="60"></line>
-<line class="grat" x1="0" y1="30" x2="360" y2="30"></line>
-<polygon class="land" points="12,24 24,19 40,20 55,20 85,18 98,21 100,27 86,31 90,38 100,38 102,32 110,30 118,33 124,38 114,45 110,48 104,52 99,59 100,65 97,61 90,60 83,63 83,68 90,69 93,69 92,74 97,75 97,80 102,82 100,83 95,80 88,76 83,74 75,70 70,66 63,58 56,50 56,42 45,32 30,30 15,30 18,26"></polygon>
-<polygon class="land" points="125,30 135,30 160,20 160,8 120,8 110,14 125,22"></polygon>
-<polygon class="land" points="102,82 108,78 118,80 128,85 130,90 145,96 141,105 138,113 132,116 122,127 115,132 112,142 108,144 106,135 108,120 110,108 104,104 99,95 100,90"></polygon>
-<polygon class="land" points="171,53 171,47 178,47 179,44 175,42 182,39 188,36 189,33 192,34 194,36 202,35 204,30 202,25 197,21 185,28 185,32 194,22 205,19 220,22 225,22 240,21 250,17 260,17 280,13 295,16 320,18 340,20 360,22 360,25 350,30 342,32 335,40 322,38 320,44 310,48 308,55 302,50 302,60 300,66 290,70 288,78 285,81 280,77 280,85 284,89 278,82 277,73 272,69 268,68 260,75 257,82 253,73 250,68 247,65 237,65 236,63 230,60 228,61 231,65 236,66 237,66 232,73 223,78 219,69 215,62 214,59 216,54 210,54 207,53 206,50 203,50 202,53 200,50 196,52 192,48 188,46 183,47 180,51 175,54"></polygon>
-<polygon class="land" points="163,69 170,61 174,54 190,53 191,57 200,59 212,59 214,62 223,78 231,78 222,92 220,105 215,114 212,119 200,125 197,120 192,107 193,96 189,86 172,86 163,76"></polygon>
-<polygon class="land" points="294,112 302,108 310,102 316,102 322,101 326,109 333,116 330,127 320,128 312,122 295,124"></polygon>
-<polygon class="land" points="310,58 315,55 320,50 322,46 325,47 320,54 314,57"></polygon>
-<polygon class="land" points="175,40 181,39 178,32 174,34"></polygon>
-<polygon class="land" points="352,124 358,128 354,131 348,136 350,133"></polygon>
-<polygon class="land" points="224,115 230,105 227,103 223,112"></polygon>
-<polygon class="land" points="311,91 321,93 330,100 321,99"></polygon>
-<polygon class="land" points="289,89 297,83 299,89 295,94 290,93"></polygon>
-<polygon class="land" points="275,85 278,86 286,95 282,94"></polygon>
-<g class="mk country" data-i="0" tabindex="0" role="button" aria-label="Bhutan, Net zero emissions, Candidate"><circle class="sh" cx="270.4" cy="62.5" r="3"></circle><text class="mlbl" x="276.4" y="64.1" text-anchor="start">Bhutan</text></g>
-<circle class="sh" cx="270.4" cy="62.5" r="3"></circle>
-<text class="mlbl" x="276.4" y="64.1" text-anchor="start">Bhutan</text>
-<g class="mk country" data-i="0" tabindex="0" role="button" aria-label="Bhutan, Net zero emissions, Candidate"><circle class="sh" cx="270.4" cy="62.5" r="3"></circle><text class="mlbl" x="276.4" y="64.1" text-anchor="start">Bhutan</text></g>
-<g class="mk country" data-i="1" tabindex="0" role="button" aria-label="Suriname, Net zero emissions, Candidate"><circle class="sh" cx="124" cy="86" r="3"></circle><text class="mlbl" x="130" y="87.6" text-anchor="start">Suriname</text></g>
-<circle class="sh" cx="124" cy="86" r="3"></circle>
-<text class="mlbl" x="130" y="87.6" text-anchor="start">Suriname</text>
-<g class="mk country" data-i="1" tabindex="0" role="button" aria-label="Suriname, Net zero emissions, Candidate"><circle class="sh" cx="124" cy="86" r="3"></circle><text class="mlbl" x="130" y="87.6" text-anchor="start">Suriname</text></g>
-<g class="mk city" data-i="2" tabindex="0" role="button" aria-label="Kamikatsu, Japan, Zero waste, Candidate"><rect class="sh" x="311.9" y="53.6" width="5" height="5" transform="rotate(45 314.4 56.1)"></rect><text class="mlbl" x="308.4" y="57.7" text-anchor="end">Kamikatsu</text></g>
-<rect class="sh" x="311.9" y="53.6" width="5" height="5" transform="rotate(45 314.4 56.1)"></rect>
-<text class="mlbl" x="308.4" y="57.7" text-anchor="end">Kamikatsu</text>
-<g class="mk city" data-i="2" tabindex="0" role="button" aria-label="Kamikatsu, Japan, Zero waste, Candidate"><rect class="sh" x="311.9" y="53.6" width="5" height="5" transform="rotate(45 314.4 56.1)"></rect><text class="mlbl" x="308.4" y="57.7" text-anchor="end">Kamikatsu</text></g>
-<g class="mk city" data-i="3" tabindex="0" role="button" aria-label="Capannori, Italy, Zero waste, Candidate"><rect class="sh" x="188.07" y="43.65" width="5" height="5" transform="rotate(45 190.57 46.15)"></rect><text class="mlbl" x="196.57" y="47.75" text-anchor="start">Capannori</text></g>
-<rect class="sh" x="188.07" y="43.65" width="5" height="5" transform="rotate(45 190.57 46.15)"></rect>
-<text class="mlbl" x="196.57" y="47.75" text-anchor="start">Capannori</text>
-<g class="mk city" data-i="3" tabindex="0" role="button" aria-label="Capannori, Italy, Zero waste, Candidate"><rect class="sh" x="188.07" y="43.65" width="5" height="5" transform="rotate(45 190.57 46.15)"></rect><text class="mlbl" x="196.57" y="47.75" text-anchor="start">Capannori</text></g>
-<svg id="map" viewBox="0 10 360 140" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Simplified world map of tracked places"><line class="grat" x1="0" y1="10" x2="0" y2="150"></line><line class="grat" x1="30" y1="10" x2="30" y2="150"></line><line class="grat" x1="60" y1="10" x2="60" y2="150"></line><line class="grat" x1="90" y1="10" x2="90" y2="150"></line><line class="grat" x1="120" y1="10" x2="120" y2="150"></line><line class="grat" x1="150" y1="10" x2="150" y2="150"></line><line class="grat" x1="180" y1="10" x2="180" y2="150"></line><line class="grat" x1="210" y1="10" x2="210" y2="150"></line><line class="grat" x1="240" y1="10" x2="240" y2="150"></line><line class="grat" x1="270" y1="10" x2="270" y2="150"></line><line class="grat" x1="300" y1="10" x2="300" y2="150"></line><line class="grat" x1="330" y1="10" x2="330" y2="150"></line><line class="grat" x1="360" y1="10" x2="360" y2="150"></line><line class="grat" x1="0" y1="150" x2="360" y2="150"></line><line class="grat" x1="0" y1="120" x2="360" y2="120"></line><line class="grat" x1="0" y1="90" x2="360" y2="90"></line><line class="grat" x1="0" y1="60" x2="360" y2="60"></line><line class="grat" x1="0" y1="30" x2="360" y2="30"></line><polygon class="land" points="12,24 24,19 40,20 55,20 85,18 98,21 100,27 86,31 90,38 100,38 102,32 110,30 118,33 124,38 114,45 110,48 104,52 99,59 100,65 97,61 90,60 83,63 83,68 90,69 93,69 92,74 97,75 97,80 102,82 100,83 95,80 88,76 83,74 75,70 70,66 63,58 56,50 56,42 45,32 30,30 15,30 18,26"></polygon><polygon class="land" points="125,30 135,30 160,20 160,8 120,8 110,14 125,22"></polygon><polygon class="land" points="102,82 108,78 118,80 128,85 130,90 145,96 141,105 138,113 132,116 122,127 115,132 112,142 108,144 106,135 108,120 110,108 104,104 99,95 100,90"></polygon><polygon class="land" points="171,53 171,47 178,47 179,44 175,42 182,39 188,36 189,33 192,34 194,36 202,35 204,30 202,25 197,21 185,28 185,32 194,22 205,19 220,22 225,22 240,21 250,17 260,17 280,13 295,16 320,18 340,20 360,22 360,25 350,30 342,32 335,40 322,38 320,44 310,48 308,55 302,50 302,60 300,66 290,70 288,78 285,81 280,77 280,85 284,89 278,82 277,73 272,69 268,68 260,75 257,82 253,73 250,68 247,65 237,65 236,63 230,60 228,61 231,65 236,66 237,66 232,73 223,78 219,69 215,62 214,59 216,54 210,54 207,53 206,50 203,50 202,53 200,50 196,52 192,48 188,46 183,47 180,51 175,54"></polygon><polygon class="land" points="163,69 170,61 174,54 190,53 191,57 200,59 212,59 214,62 223,78 231,78 222,92 220,105 215,114 212,119 200,125 197,120 192,107 193,96 189,86 172,86 163,76"></polygon><polygon class="land" points="294,112 302,108 310,102 316,102 322,101 326,109 333,116 330,127 320,128 312,122 295,124"></polygon><polygon class="land" points="310,58 315,55 320,50 322,46 325,47 320,54 314,57"></polygon><polygon class="land" points="175,40 181,39 178,32 174,34"></polygon><polygon class="land" points="352,124 358,128 354,131 348,136 350,133"></polygon><polygon class="land" points="224,115 230,105 227,103 223,112"></polygon><polygon class="land" points="311,91 321,93 330,100 321,99"></polygon><polygon class="land" points="289,89 297,83 299,89 295,94 290,93"></polygon><polygon class="land" points="275,85 278,86 286,95 282,94"></polygon><g class="mk country" data-i="0" tabindex="0" role="button" aria-label="Bhutan, Net zero emissions, Candidate"><circle class="sh" cx="270.4" cy="62.5" r="3"></circle><text class="mlbl" x="276.4" y="64.1" text-anchor="start">Bhutan</text></g><g class="mk country" data-i="1" tabindex="0" role="button" aria-label="Suriname, Net zero emissions, Candidate"><circle class="sh" cx="124" cy="86" r="3"></circle><text class="mlbl" x="130" y="87.6" text-anchor="start">Suriname</text></g><g class="mk city" data-i="2" tabindex="0" role="button" aria-label="Kamikatsu, Japan, Zero waste, Candidate"><rect class="sh" x="311.9" y="53.6" width="5" height="5" transform="rotate(45 314.4 56.1)"></rect><text class="mlbl" x="308.4" y="57.7" text-anchor="end">Kamikatsu</text></g><g class="mk city" data-i="3" tabindex="0" role="button" aria-label="Capannori, Italy, Zero waste, Candidate"><rect class="sh" x="188.07" y="43.65" width="5" height="5" transform="rotate(45 190.57 46.15)"></rect><text class="mlbl" x="196.57" y="47.75" text-anchor="start">Capannori</text></g></svg>
-<div class="side"><h2>Tracked places</h2>
-<div class="chips"><button class="chip" id="fc" aria-pressed="true">Net zero countries</button><button class="chip" id="fw" aria-pressed="true">Zero waste cities</button></div>
-<div id="plist"><button class="pi" data-i="0">Bhutan<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="1">Suriname<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="2">Kamikatsu, Japan<small>City, zero waste, candidate</small></button><button class="pi" data-i="3">Capannori, Italy<small>City, zero waste, candidate</small></button></div><div class="det" id="det">Select a place for its status. Outlines are simplified and positions approximate.</div></div>
-<h2>Tracked places</h2>
-<div class="chips"><button class="chip" id="fc" aria-pressed="true">Net zero countries</button><button class="chip" id="fw" aria-pressed="true">Zero waste cities</button></div>
-<button class="chip" id="fc" aria-pressed="true">Net zero countries</button>
-<button class="chip" id="fw" aria-pressed="true">Zero waste cities</button>
-<div class="chips"><button class="chip" id="fc" aria-pressed="true">Net zero countries</button><button class="chip" id="fw" aria-pressed="true">Zero waste cities</button></div>
-<div id="plist"><button class="pi" data-i="0">Bhutan<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="1">Suriname<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="2">Kamikatsu, Japan<small>City, zero waste, candidate</small></button><button class="pi" data-i="3">Capannori, Italy<small>City, zero waste, candidate</small></button></div>
-<button class="pi" data-i="0">Bhutan<small>Country, net zero emissions, candidate</small></button>
-Bhutan
-<small>Country, net zero emissions, candidate</small>
-<button class="pi" data-i="0">Bhutan<small>Country, net zero emissions, candidate</small></button>
-<button class="pi" data-i="1">Suriname<small>Country, net zero emissions, candidate</small></button>
-Suriname
-<small>Country, net zero emissions, candidate</small>
-<button class="pi" data-i="1">Suriname<small>Country, net zero emissions, candidate</small></button>
-<button class="pi" data-i="2">Kamikatsu, Japan<small>City, zero waste, candidate</small></button>
-Kamikatsu, Japan
-<small>City, zero waste, candidate</small>
-<button class="pi" data-i="2">Kamikatsu, Japan<small>City, zero waste, candidate</small></button>
-<button class="pi" data-i="3">Capannori, Italy<small>City, zero waste, candidate</small></button>
-Capannori, Italy
-<small>City, zero waste, candidate</small>
-<button class="pi" data-i="3">Capannori, Italy<small>City, zero waste, candidate</small></button>
-<div id="plist"><button class="pi" data-i="0">Bhutan<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="1">Suriname<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="2">Kamikatsu, Japan<small>City, zero waste, candidate</small></button><button class="pi" data-i="3">Capannori, Italy<small>City, zero waste, candidate</small></button></div>
-<div class="det" id="det">Select a place for its status. Outlines are simplified and positions approximate.</div>
-Select a place for its status. Outlines are simplified and positions approximate.
-<div class="det" id="det">Select a place for its status. Outlines are simplified and positions approximate.</div>
-<div class="side"><h2>Tracked places</h2>
-<div class="chips"><button class="chip" id="fc" aria-pressed="true">Net zero countries</button><button class="chip" id="fw" aria-pressed="true">Zero waste cities</button></div>
-<div id="plist"><button class="pi" data-i="0">Bhutan<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="1">Suriname<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="2">Kamikatsu, Japan<small>City, zero waste, candidate</small></button><button class="pi" data-i="3">Capannori, Italy<small>City, zero waste, candidate</small></button></div><div class="det" id="det">Select a place for its status. Outlines are simplified and positions approximate.</div></div>
-<div class="mapview panel" id="mview">
-<svg id="map" viewBox="0 10 360 140" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Simplified world map of tracked places"><line class="grat" x1="0" y1="10" x2="0" y2="150"></line><line class="grat" x1="30" y1="10" x2="30" y2="150"></line><line class="grat" x1="60" y1="10" x2="60" y2="150"></line><line class="grat" x1="90" y1="10" x2="90" y2="150"></line><line class="grat" x1="120" y1="10" x2="120" y2="150"></line><line class="grat" x1="150" y1="10" x2="150" y2="150"></line><line class="grat" x1="180" y1="10" x2="180" y2="150"></line><line class="grat" x1="210" y1="10" x2="210" y2="150"></line><line class="grat" x1="240" y1="10" x2="240" y2="150"></line><line class="grat" x1="270" y1="10" x2="270" y2="150"></line><line class="grat" x1="300" y1="10" x2="300" y2="150"></line><line class="grat" x1="330" y1="10" x2="330" y2="150"></line><line class="grat" x1="360" y1="10" x2="360" y2="150"></line><line class="grat" x1="0" y1="150" x2="360" y2="150"></line><line class="grat" x1="0" y1="120" x2="360" y2="120"></line><line class="grat" x1="0" y1="90" x2="360" y2="90"></line><line class="grat" x1="0" y1="60" x2="360" y2="60"></line><line class="grat" x1="0" y1="30" x2="360" y2="30"></line><polygon class="land" points="12,24 24,19 40,20 55,20 85,18 98,21 100,27 86,31 90,38 100,38 102,32 110,30 118,33 124,38 114,45 110,48 104,52 99,59 100,65 97,61 90,60 83,63 83,68 90,69 93,69 92,74 97,75 97,80 102,82 100,83 95,80 88,76 83,74 75,70 70,66 63,58 56,50 56,42 45,32 30,30 15,30 18,26"></polygon><polygon class="land" points="125,30 135,30 160,20 160,8 120,8 110,14 125,22"></polygon><polygon class="land" points="102,82 108,78 118,80 128,85 130,90 145,96 141,105 138,113 132,116 122,127 115,132 112,142 108,144 106,135 108,120 110,108 104,104 99,95 100,90"></polygon><polygon class="land" points="171,53 171,47 178,47 179,44 175,42 182,39 188,36 189,33 192,34 194,36 202,35 204,30 202,25 197,21 185,28 185,32 194,22 205,19 220,22 225,22 240,21 250,17 260,17 280,13 295,16 320,18 340,20 360,22 360,25 350,30 342,32 335,40 322,38 320,44 310,48 308,55 302,50 302,60 300,66 290,70 288,78 285,81 280,77 280,85 284,89 278,82 277,73 272,69 268,68 260,75 257,82 253,73 250,68 247,65 237,65 236,63 230,60 228,61 231,65 236,66 237,66 232,73 223,78 219,69 215,62 214,59 216,54 210,54 207,53 206,50 203,50 202,53 200,50 196,52 192,48 188,46 183,47 180,51 175,54"></polygon><polygon class="land" points="163,69 170,61 174,54 190,53 191,57 200,59 212,59 214,62 223,78 231,78 222,92 220,105 215,114 212,119 200,125 197,120 192,107 193,96 189,86 172,86 163,76"></polygon><polygon class="land" points="294,112 302,108 310,102 316,102 322,101 326,109 333,116 330,127 320,128 312,122 295,124"></polygon><polygon class="land" points="310,58 315,55 320,50 322,46 325,47 320,54 314,57"></polygon><polygon class="land" points="175,40 181,39 178,32 174,34"></polygon><polygon class="land" points="352,124 358,128 354,131 348,136 350,133"></polygon><polygon class="land" points="224,115 230,105 227,103 223,112"></polygon><polygon class="land" points="311,91 321,93 330,100 321,99"></polygon><polygon class="land" points="289,89 297,83 299,89 295,94 290,93"></polygon><polygon class="land" points="275,85 278,86 286,95 282,94"></polygon><g class="mk country" data-i="0" tabindex="0" role="button" aria-label="Bhutan, Net zero emissions, Candidate"><circle class="sh" cx="270.4" cy="62.5" r="3"></circle><text class="mlbl" x="276.4" y="64.1" text-anchor="start">Bhutan</text></g><g class="mk country" data-i="1" tabindex="0" role="button" aria-label="Suriname, Net zero emissions, Candidate"><circle class="sh" cx="124" cy="86" r="3"></circle><text class="mlbl" x="130" y="87.6" text-anchor="start">Suriname</text></g><g class="mk city" data-i="2" tabindex="0" role="button" aria-label="Kamikatsu, Japan, Zero waste, Candidate"><rect class="sh" x="311.9" y="53.6" width="5" height="5" transform="rotate(45 314.4 56.1)"></rect><text class="mlbl" x="308.4" y="57.7" text-anchor="end">Kamikatsu</text></g><g class="mk city" data-i="3" tabindex="0" role="button" aria-label="Capannori, Italy, Zero waste, Candidate"><rect class="sh" x="188.07" y="43.65" width="5" height="5" transform="rotate(45 190.57 46.15)"></rect><text class="mlbl" x="196.57" y="47.75" text-anchor="start">Capannori</text></g></svg>
-<div class="side"><h2>Tracked places</h2>
-<div class="chips"><button class="chip" id="fc" aria-pressed="true">Net zero countries</button><button class="chip" id="fw" aria-pressed="true">Zero waste cities</button></div>
-<div id="plist"><button class="pi" data-i="0">Bhutan<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="1">Suriname<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="2">Kamikatsu, Japan<small>City, zero waste, candidate</small></button><button class="pi" data-i="3">Capannori, Italy<small>City, zero waste, candidate</small></button></div><div class="det" id="det">Select a place for its status. Outlines are simplified and positions approximate.</div></div>
-</div>
-<div class="foot"><span>Status: no badge has been verified yet. Candidates are frequently cited but unconfirmed.</span><span>Data: Kardashev estimate from about 20 TW of world power use</span></div>
-<span>Status: no badge has been verified yet. Candidates are frequently cited but unconfirmed.</span>
-<span>Data: Kardashev estimate from about 20 TW of world power use</span>
-<div class="foot"><span>Status: no badge has been verified yet. Candidates are frequently cited but unconfirmed.</span><span>Data: Kardashev estimate from about 20 TW of world power use</span></div>
-<div id="stage" style="transform: translate(-50%, -50%) scale(0.26);">
-<div class="top">
-<div class="brand">sky garden.earth<small>Human accomplishments dashboard</small></div>
-<div class="date"><div class="year" id="year">2026</div><div class="day" id="day">Friday 27 November</div></div>
+<p class="note">Community-curated list. Sources will be linked as claims are verified.</p>
 </div>
 
-<div class="stats">
+<div class="panel on" id="zw">
+<h2>Zero waste cities</h2>
+<div class="row" style="align-items:center">
+<svg class="medal" viewBox="0 0 132 132" role="img" aria-label="Zero waste city badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"/><path class="ico" d="M82 50 A22 22 0 0 0 46 56"/><path class="ico" d="M74 46 L84 52 L78 62"/><path class="ico" d="M50 82 A22 22 0 0 0 86 76"/><path class="ico" d="M58 86 L48 80 L54 70"/></svg>
+<div class="lab">City badge</div>
+</div>
+<details><summary>Show all zero waste cities (<span id="zcount"></span>)</summary><ul id="cities"></ul></details>
+</div>
+</div>
+
 <div class="panel">
-<div class="lab">Kardashev scale level</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div></div><div style="flex:1"><div class="gauge"><i id="kmark" style="left: 73.0103%;"></i><b id="klbl" style="left: 73.0103%;">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div></div>
+<h2>Map</h2>
+<div class="mapbox" role="img" aria-label="World map under construction">
+<svg id="map" viewBox="0 10 360 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<div class="tape">Under construction<small>Future collaborative opportunities. <a href="mailto:sophiasw@mit.edu?subject=sky%20garden.earth%20map%20collaboration">Help build it</a></small></div>
 </div>
-<div class="panel">
-<div class="lab">Planets colonized beyond Earth</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="pcount">0</div><div class="lab" style="font-size:13px">Earth is our only home</div></div><div class="planets" id="planets"><div class="pl"><span style="width:16px;height:16px"></span>Mercury</div><div class="pl"><span style="width:24px;height:24px"></span>Venus</div><div class="pl home"><span style="width:26px;height:26px"></span>Earth</div><div class="pl"><span style="width:20px;height:20px"></span>Mars</div><div class="pl"><span style="width:40px;height:40px"></span>Jupiter</div><div class="pl"><span style="width:36px;height:36px"></span>Saturn</div><div class="pl"><span style="width:28px;height:28px"></span>Uranus</div><div class="pl"><span style="width:28px;height:28px"></span>Neptune</div></div></div>
 </div>
+</section>
+
+<section class="panel sec" id="gh">
+<h2>Global health</h2>
+<div class="lab">Unfulfilled: the next badges to earn</div>
+<div class="health" id="health"></div>
+</section>
+
+<section class="panel sec">
+<h2>News headlines from the future</h2>
+<div class="lab">Sample headlines for milestones we are working toward. Send your own below.</div>
+<ol class="news" id="news"></ol>
+</section>
+</main>
 </div>
 
-<div class="badges" id="bview">
-<div class="panel"><h2>Net zero emissions</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="nz"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Bhutan, Suriname</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div></div></div>
-<div class="panel"><h2>Zero waste</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="zw"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Kamikatsu, Capannori</div></div></div></div>
-</div>
+<footer>
+<p style="margin:0 0 6px">Have a personal prediction or a collaboration idea?</p>
+<a href="mailto:sophiasw@mit.edu?subject=sky%20garden.earth%3A%20prediction%20or%20collaboration">Send a personal prediction or collaboration inquiry</a> (sophiasw@mit.edu)
+</footer>
 
-<div class="mapview panel" id="mview">
-<svg id="map" viewBox="0 10 360 140" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Simplified world map of tracked places"><line class="grat" x1="0" y1="10" x2="0" y2="150"></line><line class="grat" x1="30" y1="10" x2="30" y2="150"></line><line class="grat" x1="60" y1="10" x2="60" y2="150"></line><line class="grat" x1="90" y1="10" x2="90" y2="150"></line><line class="grat" x1="120" y1="10" x2="120" y2="150"></line><line class="grat" x1="150" y1="10" x2="150" y2="150"></line><line class="grat" x1="180" y1="10" x2="180" y2="150"></line><line class="grat" x1="210" y1="10" x2="210" y2="150"></line><line class="grat" x1="240" y1="10" x2="240" y2="150"></line><line class="grat" x1="270" y1="10" x2="270" y2="150"></line><line class="grat" x1="300" y1="10" x2="300" y2="150"></line><line class="grat" x1="330" y1="10" x2="330" y2="150"></line><line class="grat" x1="360" y1="10" x2="360" y2="150"></line><line class="grat" x1="0" y1="150" x2="360" y2="150"></line><line class="grat" x1="0" y1="120" x2="360" y2="120"></line><line class="grat" x1="0" y1="90" x2="360" y2="90"></line><line class="grat" x1="0" y1="60" x2="360" y2="60"></line><line class="grat" x1="0" y1="30" x2="360" y2="30"></line><polygon class="land" points="12,24 24,19 40,20 55,20 85,18 98,21 100,27 86,31 90,38 100,38 102,32 110,30 118,33 124,38 114,45 110,48 104,52 99,59 100,65 97,61 90,60 83,63 83,68 90,69 93,69 92,74 97,75 97,80 102,82 100,83 95,80 88,76 83,74 75,70 70,66 63,58 56,50 56,42 45,32 30,30 15,30 18,26"></polygon><polygon class="land" points="125,30 135,30 160,20 160,8 120,8 110,14 125,22"></polygon><polygon class="land" points="102,82 108,78 118,80 128,85 130,90 145,96 141,105 138,113 132,116 122,127 115,132 112,142 108,144 106,135 108,120 110,108 104,104 99,95 100,90"></polygon><polygon class="land" points="171,53 171,47 178,47 179,44 175,42 182,39 188,36 189,33 192,34 194,36 202,35 204,30 202,25 197,21 185,28 185,32 194,22 205,19 220,22 225,22 240,21 250,17 260,17 280,13 295,16 320,18 340,20 360,22 360,25 350,30 342,32 335,40 322,38 320,44 310,48 308,55 302,50 302,60 300,66 290,70 288,78 285,81 280,77 280,85 284,89 278,82 277,73 272,69 268,68 260,75 257,82 253,73 250,68 247,65 237,65 236,63 230,60 228,61 231,65 236,66 237,66 232,73 223,78 219,69 215,62 214,59 216,54 210,54 207,53 206,50 203,50 202,53 200,50 196,52 192,48 188,46 183,47 180,51 175,54"></polygon><polygon class="land" points="163,69 170,61 174,54 190,53 191,57 200,59 212,59 214,62 223,78 231,78 222,92 220,105 215,114 212,119 200,125 197,120 192,107 193,96 189,86 172,86 163,76"></polygon><polygon class="land" points="294,112 302,108 310,102 316,102 322,101 326,109 333,116 330,127 320,128 312,122 295,124"></polygon><polygon class="land" points="310,58 315,55 320,50 322,46 325,47 320,54 314,57"></polygon><polygon class="land" points="175,40 181,39 178,32 174,34"></polygon><polygon class="land" points="352,124 358,128 354,131 348,136 350,133"></polygon><polygon class="land" points="224,115 230,105 227,103 223,112"></polygon><polygon class="land" points="311,91 321,93 330,100 321,99"></polygon><polygon class="land" points="289,89 297,83 299,89 295,94 290,93"></polygon><polygon class="land" points="275,85 278,86 286,95 282,94"></polygon><g class="mk country" data-i="0" tabindex="0" role="button" aria-label="Bhutan, Net zero emissions, Candidate"><circle class="sh" cx="270.4" cy="62.5" r="3"></circle><text class="mlbl" x="276.4" y="64.1" text-anchor="start">Bhutan</text></g><g class="mk country" data-i="1" tabindex="0" role="button" aria-label="Suriname, Net zero emissions, Candidate"><circle class="sh" cx="124" cy="86" r="3"></circle><text class="mlbl" x="130" y="87.6" text-anchor="start">Suriname</text></g><g class="mk city" data-i="2" tabindex="0" role="button" aria-label="Kamikatsu, Japan, Zero waste, Candidate"><rect class="sh" x="311.9" y="53.6" width="5" height="5" transform="rotate(45 314.4 56.1)"></rect><text class="mlbl" x="308.4" y="57.7" text-anchor="end">Kamikatsu</text></g><g class="mk city" data-i="3" tabindex="0" role="button" aria-label="Capannori, Italy, Zero waste, Candidate"><rect class="sh" x="188.07" y="43.65" width="5" height="5" transform="rotate(45 190.57 46.15)"></rect><text class="mlbl" x="196.57" y="47.75" text-anchor="start">Capannori</text></g></svg>
-<div class="side"><h2>Tracked places</h2>
-<div class="chips"><button class="chip" id="fc" aria-pressed="true">Net zero countries</button><button class="chip" id="fw" aria-pressed="true">Zero waste cities</button></div>
-<div id="plist"><button class="pi" data-i="0">Bhutan<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="1">Suriname<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="2">Kamikatsu, Japan<small>City, zero waste, candidate</small></button><button class="pi" data-i="3">Capannori, Italy<small>City, zero waste, candidate</small></button></div><div class="det" id="det">Select a place for its status. Outlines are simplified and positions approximate.</div></div>
-</div>
-
-<div class="foot"><span>Status: no badge has been verified yet. Candidates are frequently cited but unconfirmed.</span><span>Data: Kardashev estimate from about 20 TW of world power use</span></div>
-</div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"></stop><stop offset="1" stop-color="#d79b25"></stop></linearGradient></defs></svg>
-<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"></stop><stop offset="1" stop-color="#d79b25"></stop></linearGradient></defs>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"></stop><stop offset="1" stop-color="#d79b25"></stop></linearGradient></defs></svg>
 <script>
-/* Edit this object as badges are verified and planets are settled. */
 const STATE={powerTW:20,colonized:0,
-badges:[
-{group:"nz",scope:"Country",icon:"leaf",holder:null,cand:"Bhutan, Suriname"},
-{group:"nz",scope:"City",icon:"leaf",holder:null,cand:"No clear candidate yet"},
-{group:"zw",scope:"Country",icon:"loop",holder:null,cand:"No clear candidate yet"},
-{group:"zw",scope:"City",icon:"loop",holder:null,cand:"Kamikatsu, Capannori"}]};
-const ICONS={
-leaf:'<path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"/><path class="ico" d="M40 92 L66 62"/>',
-loop:'<path class="ico" d="M82 50 A22 22 0 0 0 46 56"/><path class="ico" d="M74 46 L84 52 L78 62"/><path class="ico" d="M50 82 A22 22 0 0 0 86 76"/><path class="ico" d="M58 86 L48 80 L54 70"/>'};
+countries:["Bhutan","Comoros","Gabon","Guyana","Madagascar","Niue","Panama","Suriname"],
+cities:["Accra (Ghana)","Bologna (Italy)","Chefchaouen (Morocco)","Dar es Salaam (Tanzania)","Dehiwala City (Sri Lanka)","Florianópolis (Brazil)","Gaziantep (Türkiye)","George Town (Malaysia)","Hangzhou City (China)","Iloilo City (Philippines)","Kisumu (Kenya)","Kuala Lumpur (Malaysia)","Lilongwe (Malawi)","San Fernando (Philippines)","San Francisco (United States)","Sanya City (China)","Suzhou City (China)","Varkala (India)","City of Yokohama (Japan)","Zapopan (Mexico)"],
+health:[
+{t:"Universal health coverage",s:"SDG 3",i:'<path class="ico" d="M66 40 V92 M40 66 H92"/>'},
+{t:"Zero preventable child deaths",s:"SDG 3",i:'<path class="ico" d="M66 88 C38 70 38 48 54 46 C60 46 66 50 66 56 C66 50 72 46 78 46 C94 48 94 70 66 88 Z"/>'},
+{t:"Malaria eliminated",s:"SDG 3",i:'<circle class="ico" cx="66" cy="66" r="22"/><circle class="ico" cx="66" cy="66" r="6"/>'}],
+news:[
+"Ocean cleanup crews report 90% of floating plastic removed",
+"World reaches net zero greenhouse gas emissions",
+"Cities close their last landfills as zero waste becomes the norm",
+"Clean drinking water now reaches every household on Earth",
+"Amur leopards leave the critically endangered list",
+"The planet runs on 100% renewable electricity",
+"More than half of once-vulnerable reefs are healthy again",
+"Former military engineers open the world’s largest public ocean park",
+"Make Sunsets passes 10,000 customers as stratospheric cloud credits go mainstream",
+"Arctic sea ice fully restored, Real Ice team celebrates"]};
+const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function badge(b){const won=!!b.holder;
-return '<div class="slot'+(won?' won':'')+'"><svg viewBox="0 0 132 132" role="img" aria-label="'+b.scope+' badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"/>'+ICONS[b.icon]+'</svg>'+
-'<b>'+b.scope+' badge</b><div class="st">'+(won?'Held by '+esc(b.holder):'Unclaimed')+'</div>'+(won?'':'<div class="cand">Candidates: '+esc(b.cand)+'</div>')+'</div>'}
-["nz","zw"].forEach(g=>{document.getElementById(g).innerHTML=STATE.badges.filter(b=>b.group===g).map(badge).join("")});
 
-/* Kardashev */
+/* Date: auto-updates every minute (rolls over at midnight) */
+function tick(){const d=new Date();$("year").textContent=d.getFullYear();
+$("dm").textContent=d.toLocaleDateString("en-GB",{day:"numeric",month:"long"})}
+tick();setInterval(tick,60000);
+
+/* Kardashev: K = (log10(P) - 6) / 10, P in watts */
 const k=(Math.log10(STATE.powerTW*1e12)-6)/10;
-document.getElementById("k").textContent=k.toFixed(2);
-document.getElementById("kcap").textContent="about "+STATE.powerTW+" TW of power in use";
+$("k").textContent=k.toFixed(2);
+$("kcap").textContent="about "+STATE.powerTW+" TW of power in use";
 const pct=Math.min(100,k*100);
-document.getElementById("kmark").style.left=pct+"%";
-document.getElementById("klbl").style.left=Math.min(92,Math.max(8,pct))+"%";
+$("kmark").style.left=pct+"%";$("klbl").style.left=Math.min(92,Math.max(8,pct))+"%";
 
 /* Planets */
 const P=[["Mercury",16],["Venus",24],["Earth",26],["Mars",20],["Jupiter",40],["Saturn",36],["Uranus",28],["Neptune",28]];
-document.getElementById("pcount").textContent=STATE.colonized;
-document.getElementById("planets").innerHTML=P.map(p=>'<div class="pl'+(p[0]==="Earth"?' home':'')+'"><span style="width:'+p[1]+'px;height:'+p[1]+'px"></span>'+p[0]+'</div>').join("");
+$("pcount").textContent=STATE.colonized;
+$("planets").innerHTML=P.map(p=>'<div class="pl'+(p[0]==="Earth"?' home':'')+'"><span style="width:'+p[1]+'px;height:'+p[1]+'px"></span>'+p[0]+'</div>').join("");
 
-/* Date */
-function tick(){const d=new Date();
-document.getElementById("year").textContent=d.getFullYear();
-document.getElementById("day").textContent=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
-tick();setInterval(tick,60000);
+/* Badges and lists */
+$("countries").innerHTML=STATE.countries.map(c=>"<li>"+esc(c)+"</li>").join("");
+$("cities").innerHTML=STATE.cities.map(c=>"<li>"+esc(c)+"</li>").join("");
+$("zcount").textContent=STATE.cities.length;
+$("health").innerHTML=STATE.health.map(h=>'<div class="hb off"><svg viewBox="0 0 132 132" role="img" aria-label="'+esc(h.t)+', unfulfilled"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"/>'+h.i+'</svg><b>'+esc(h.t)+'</b><span>'+h.s+', unfulfilled</span></div>').join("");
+$("news").innerHTML=STATE.news.map((n,i)=>'<li><span class="n">'+(i+1)+'</span><span class="hl">'+esc(n)+'</span></li>').join("");
 
-/* Map: simplified outlines, positions approximate. Set s:"Verified" to fill a marker. */
-const LAND=[
-"-168 66,-156 71,-140 70,-125 70,-95 72,-82 69,-80 63,-94 59,-90 52,-80 52,-78 58,-70 60,-62 57,-56 52,-66 45,-70 42,-76 38,-81 31,-80 25,-83 29,-90 30,-97 27,-97 22,-90 21,-87 21,-88 16,-83 15,-83 10,-78 8,-80 7,-85 10,-92 14,-97 16,-105 20,-110 24,-117 32,-124 40,-124 48,-135 58,-150 60,-165 60,-162 64",
+/* Simplified outline map (under construction) */
+const LAND=["-168 66,-156 71,-140 70,-125 70,-95 72,-82 69,-80 63,-94 59,-90 52,-80 52,-78 58,-70 60,-62 57,-56 52,-66 45,-70 42,-76 38,-81 31,-80 25,-83 29,-90 30,-97 27,-97 22,-90 21,-87 21,-88 16,-83 15,-83 10,-78 8,-80 7,-85 10,-92 14,-97 16,-105 20,-110 24,-117 32,-124 40,-124 48,-135 58,-150 60,-165 60,-162 64",
 "-55 60,-45 60,-20 70,-20 82,-60 82,-70 76,-55 68",
 "-78 8,-72 12,-62 10,-52 5,-50 0,-35 -6,-39 -15,-42 -23,-48 -26,-58 -37,-65 -42,-68 -52,-72 -54,-74 -45,-72 -30,-70 -18,-76 -14,-81 -5,-80 0",
 "-9 37,-9 43,-2 43,-1 46,-5 48,2 51,8 54,9 57,12 56,14 54,22 55,24 60,22 65,17 69,5 62,5 58,14 68,25 71,40 68,45 68,60 69,70 73,80 73,100 77,115 74,140 72,160 70,180 68,180 65,170 60,162 58,155 50,142 52,140 46,130 42,128 35,122 40,122 30,120 24,110 20,108 12,105 9,100 13,100 5,104 1,98 8,97 17,92 21,88 22,80 15,77 8,73 17,70 22,67 25,57 25,56 27,50 30,48 29,51 25,56 24,57 24,52 17,43 12,39 21,35 28,34 31,36 36,30 36,27 37,26 40,23 40,22 37,20 40,16 38,12 42,8 44,3 43,0 39,-5 36",
 "-17 21,-10 29,-6 36,10 37,11 33,20 31,32 31,34 28,43 12,51 12,42 -2,40 -15,35 -24,32 -29,20 -35,17 -30,12 -17,13 -6,9 4,-8 4,-17 14",
 "114 -22,122 -18,130 -12,136 -12,142 -11,146 -19,153 -26,150 -37,140 -38,132 -32,115 -34",
-"130 32,135 35,140 40,142 44,145 43,140 36,134 33",
-"-5 50,1 51,-2 58,-6 56",
-"172 -34,178 -38,174 -41,168 -46,170 -43",
-"44 -25,50 -15,47 -13,43 -22",
-"131 -1,141 -3,150 -10,141 -9",
-"109 1,117 7,119 1,115 -4,110 -3",
-"95 5,98 4,106 -5,102 -4"];
-const PLACES=[
-{n:"Bhutan",t:"country",g:"Net zero emissions",lat:27.5,lon:90.4,s:"Candidate",note:"Frequently cited as carbon negative. Not yet verified."},
-{n:"Suriname",t:"country",g:"Net zero emissions",lat:4,lon:-56,s:"Candidate",note:"Frequently cited as carbon negative. Not yet verified."},
-{n:"Kamikatsu, Japan",t:"city",g:"Zero waste",lat:33.9,lon:134.4,s:"Candidate",note:"Zero waste declaration and a high reported recycling rate. Not yet verified."},
-{n:"Capannori, Italy",t:"city",g:"Zero waste",lat:43.85,lon:10.57,s:"Candidate",note:"Zero waste strategy adopted in the 2000s. Not yet verified."}];
-const show={country:true,city:true};let sel=-1;
-function drawMap(){let h="";
-for(let lo=-180;lo<=180;lo+=30)h+='<line class="grat" x1="'+(lo+180)+'" y1="10" x2="'+(lo+180)+'" y2="150"/>';
-for(let la=-60;la<=80;la+=30)h+='<line class="grat" x1="0" y1="'+(90-la)+'" x2="360" y2="'+(90-la)+'"/>';
-LAND.forEach(p=>{h+='<polygon class="land" points="'+p.split(",").map(q=>{const a=q.trim().split(" ");return (+a[0]+180)+","+(90-a[1])}).join(" ")+'"/>'});
-PLACES.forEach((p,i)=>{if(!show[p.t])return;const x=p.lon+180,y=90-p.lat,v=p.s==="Verified";
-h+='<g class="mk '+p.t+(v?' ver':'')+'" data-i="'+i+'" tabindex="0" role="button" aria-label="'+p.n+', '+p.g+', '+p.s+'">'+(i===sel?'<circle class="selring" cx="'+x+'" cy="'+y+'" r="6"/>':'')+
-(p.t==="country"?'<circle class="sh" cx="'+x+'" cy="'+y+'" r="3"/>':'<rect class="sh" x="'+(x-2.5)+'" y="'+(y-2.5)+'" width="5" height="5" transform="rotate(45 '+x+' '+y+')"/>')+
-'<text class="mlbl" x="'+(p.lon>100?x-6:x+6)+'" y="'+(y+1.6)+'" text-anchor="'+(p.lon>100?'end':'start')+'">'+p.n.split(",")[0]+'</text></g>'});
-document.getElementById("map").innerHTML=h;
-document.getElementById("plist").innerHTML=PLACES.map((p,i)=>show[p.t]?'<button class="pi'+(i===sel?' on':'')+'" data-i="'+i+'">'+p.n+'<small>'+(p.t==="country"?"Country":"City")+', '+p.g.toLowerCase()+', '+p.s.toLowerCase()+'</small></button>':'').join("");
-document.getElementById("det").textContent=sel>=0?PLACES[sel].note:"Select a place for its status. Outlines are simplified and positions approximate."}
-function pick(e){const t=e.target.closest("[data-i]");if(t){sel=+t.dataset.i;drawMap()}}
-document.getElementById("map").addEventListener("click",pick);
-document.getElementById("plist").addEventListener("click",pick);
-document.getElementById("map").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e)}});
-[["fc","country"],["fw","city"]].forEach(a=>{const b=document.getElementById(a[0]);b.onclick=()=>{show[a[1]]=!show[a[1]];b.setAttribute("aria-pressed",show[a[1]]);drawMap()}});
-function view(m){document.getElementById("bview").hidden=m;document.getElementById("mview").hidden=!m;
-document.getElementById("vb").setAttribute("aria-pressed",!m);document.getElementById("vm").setAttribute("aria-pressed",m)}
-
-drawMap();
-
-/* Fit the 1440x900 stage to any window */
-function fit(){const s=Math.min(innerWidth/1440,innerHeight/900);document.getElementById("stage").style.transform="translate(-50%,-50%) scale("+s+")"}
-addEventListener("resize",fit);fit();
+"130 32,135 35,140 40,142 44,145 43,140 36,134 33","-5 50,1 51,-2 58,-6 56","172 -34,178 -38,174 -41,168 -46,170 -43",
+"44 -25,50 -15,47 -13,43 -22","131 -1,141 -3,150 -10,141 -9","109 1,117 7,119 1,115 -4,110 -3","95 5,98 4,106 -5,102 -4"];
+$("map").innerHTML=LAND.map(p=>'<polygon class="land" points="'+p.split(",").map(q=>{const a=q.trim().split(" ");return (+a[0]+180)+","+(90-a[1])}).join(" ")+'"/>').join("");
 </script>
-<body>
-<div id="stage" style="transform: translate(-50%, -50%) scale(0.26);">
-<div class="top">
-<div class="brand">sky garden.earth<small>Human accomplishments dashboard</small></div>
-<div class="date"><div class="year" id="year">2026</div><div class="day" id="day">Friday 27 November</div></div>
-</div>
-
-<div class="stats">
-<div class="panel">
-<div class="lab">Kardashev scale level</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div></div><div style="flex:1"><div class="gauge"><i id="kmark" style="left: 73.0103%;"></i><b id="klbl" style="left: 73.0103%;">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div></div>
-</div>
-<div class="panel">
-<div class="lab">Planets colonized beyond Earth</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="pcount">0</div><div class="lab" style="font-size:13px">Earth is our only home</div></div><div class="planets" id="planets"><div class="pl"><span style="width:16px;height:16px"></span>Mercury</div><div class="pl"><span style="width:24px;height:24px"></span>Venus</div><div class="pl home"><span style="width:26px;height:26px"></span>Earth</div><div class="pl"><span style="width:20px;height:20px"></span>Mars</div><div class="pl"><span style="width:40px;height:40px"></span>Jupiter</div><div class="pl"><span style="width:36px;height:36px"></span>Saturn</div><div class="pl"><span style="width:28px;height:28px"></span>Uranus</div><div class="pl"><span style="width:28px;height:28px"></span>Neptune</div></div></div>
-</div>
-</div>
-
-<div class="badges" id="bview">
-<div class="panel"><h2>Net zero emissions</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="nz"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Bhutan, Suriname</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div></div></div>
-<div class="panel"><h2>Zero waste</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="zw"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Kamikatsu, Capannori</div></div></div></div>
-</div>
-
-<div class="mapview panel" id="mview">
-<svg id="map" viewBox="0 10 360 140" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Simplified world map of tracked places"><line class="grat" x1="0" y1="10" x2="0" y2="150"></line><line class="grat" x1="30" y1="10" x2="30" y2="150"></line><line class="grat" x1="60" y1="10" x2="60" y2="150"></line><line class="grat" x1="90" y1="10" x2="90" y2="150"></line><line class="grat" x1="120" y1="10" x2="120" y2="150"></line><line class="grat" x1="150" y1="10" x2="150" y2="150"></line><line class="grat" x1="180" y1="10" x2="180" y2="150"></line><line class="grat" x1="210" y1="10" x2="210" y2="150"></line><line class="grat" x1="240" y1="10" x2="240" y2="150"></line><line class="grat" x1="270" y1="10" x2="270" y2="150"></line><line class="grat" x1="300" y1="10" x2="300" y2="150"></line><line class="grat" x1="330" y1="10" x2="330" y2="150"></line><line class="grat" x1="360" y1="10" x2="360" y2="150"></line><line class="grat" x1="0" y1="150" x2="360" y2="150"></line><line class="grat" x1="0" y1="120" x2="360" y2="120"></line><line class="grat" x1="0" y1="90" x2="360" y2="90"></line><line class="grat" x1="0" y1="60" x2="360" y2="60"></line><line class="grat" x1="0" y1="30" x2="360" y2="30"></line><polygon class="land" points="12,24 24,19 40,20 55,20 85,18 98,21 100,27 86,31 90,38 100,38 102,32 110,30 118,33 124,38 114,45 110,48 104,52 99,59 100,65 97,61 90,60 83,63 83,68 90,69 93,69 92,74 97,75 97,80 102,82 100,83 95,80 88,76 83,74 75,70 70,66 63,58 56,50 56,42 45,32 30,30 15,30 18,26"></polygon><polygon class="land" points="125,30 135,30 160,20 160,8 120,8 110,14 125,22"></polygon><polygon class="land" points="102,82 108,78 118,80 128,85 130,90 145,96 141,105 138,113 132,116 122,127 115,132 112,142 108,144 106,135 108,120 110,108 104,104 99,95 100,90"></polygon><polygon class="land" points="171,53 171,47 178,47 179,44 175,42 182,39 188,36 189,33 192,34 194,36 202,35 204,30 202,25 197,21 185,28 185,32 194,22 205,19 220,22 225,22 240,21 250,17 260,17 280,13 295,16 320,18 340,20 360,22 360,25 350,30 342,32 335,40 322,38 320,44 310,48 308,55 302,50 302,60 300,66 290,70 288,78 285,81 280,77 280,85 284,89 278,82 277,73 272,69 268,68 260,75 257,82 253,73 250,68 247,65 237,65 236,63 230,60 228,61 231,65 236,66 237,66 232,73 223,78 219,69 215,62 214,59 216,54 210,54 207,53 206,50 203,50 202,53 200,50 196,52 192,48 188,46 183,47 180,51 175,54"></polygon><polygon class="land" points="163,69 170,61 174,54 190,53 191,57 200,59 212,59 214,62 223,78 231,78 222,92 220,105 215,114 212,119 200,125 197,120 192,107 193,96 189,86 172,86 163,76"></polygon><polygon class="land" points="294,112 302,108 310,102 316,102 322,101 326,109 333,116 330,127 320,128 312,122 295,124"></polygon><polygon class="land" points="310,58 315,55 320,50 322,46 325,47 320,54 314,57"></polygon><polygon class="land" points="175,40 181,39 178,32 174,34"></polygon><polygon class="land" points="352,124 358,128 354,131 348,136 350,133"></polygon><polygon class="land" points="224,115 230,105 227,103 223,112"></polygon><polygon class="land" points="311,91 321,93 330,100 321,99"></polygon><polygon class="land" points="289,89 297,83 299,89 295,94 290,93"></polygon><polygon class="land" points="275,85 278,86 286,95 282,94"></polygon><g class="mk country" data-i="0" tabindex="0" role="button" aria-label="Bhutan, Net zero emissions, Candidate"><circle class="sh" cx="270.4" cy="62.5" r="3"></circle><text class="mlbl" x="276.4" y="64.1" text-anchor="start">Bhutan</text></g><g class="mk country" data-i="1" tabindex="0" role="button" aria-label="Suriname, Net zero emissions, Candidate"><circle class="sh" cx="124" cy="86" r="3"></circle><text class="mlbl" x="130" y="87.6" text-anchor="start">Suriname</text></g><g class="mk city" data-i="2" tabindex="0" role="button" aria-label="Kamikatsu, Japan, Zero waste, Candidate"><rect class="sh" x="311.9" y="53.6" width="5" height="5" transform="rotate(45 314.4 56.1)"></rect><text class="mlbl" x="308.4" y="57.7" text-anchor="end">Kamikatsu</text></g><g class="mk city" data-i="3" tabindex="0" role="button" aria-label="Capannori, Italy, Zero waste, Candidate"><rect class="sh" x="188.07" y="43.65" width="5" height="5" transform="rotate(45 190.57 46.15)"></rect><text class="mlbl" x="196.57" y="47.75" text-anchor="start">Capannori</text></g></svg>
-<div class="side"><h2>Tracked places</h2>
-<div class="chips"><button class="chip" id="fc" aria-pressed="true">Net zero countries</button><button class="chip" id="fw" aria-pressed="true">Zero waste cities</button></div>
-<div id="plist"><button class="pi" data-i="0">Bhutan<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="1">Suriname<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="2">Kamikatsu, Japan<small>City, zero waste, candidate</small></button><button class="pi" data-i="3">Capannori, Italy<small>City, zero waste, candidate</small></button></div><div class="det" id="det">Select a place for its status. Outlines are simplified and positions approximate.</div></div>
-</div>
-
-<div class="foot"><span>Status: no badge has been verified yet. Candidates are frequently cited but unconfirmed.</span><span>Data: Kardashev estimate from about 20 TW of world power use</span></div>
-</div>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"></stop><stop offset="1" stop-color="#d79b25"></stop></linearGradient></defs></svg>
-
-<script>
-/* Edit this object as badges are verified and planets are settled. */
-const STATE={powerTW:20,colonized:0,
-badges:[
-{group:"nz",scope:"Country",icon:"leaf",holder:null,cand:"Bhutan, Suriname"},
-{group:"nz",scope:"City",icon:"leaf",holder:null,cand:"No clear candidate yet"},
-{group:"zw",scope:"Country",icon:"loop",holder:null,cand:"No clear candidate yet"},
-{group:"zw",scope:"City",icon:"loop",holder:null,cand:"Kamikatsu, Capannori"}]};
-const ICONS={
-leaf:'<path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"/><path class="ico" d="M40 92 L66 62"/>',
-loop:'<path class="ico" d="M82 50 A22 22 0 0 0 46 56"/><path class="ico" d="M74 46 L84 52 L78 62"/><path class="ico" d="M50 82 A22 22 0 0 0 86 76"/><path class="ico" d="M58 86 L48 80 L54 70"/>'};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function badge(b){const won=!!b.holder;
-return '<div class="slot'+(won?' won':'')+'"><svg viewBox="0 0 132 132" role="img" aria-label="'+b.scope+' badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"/>'+ICONS[b.icon]+'</svg>'+
-'<b>'+b.scope+' badge</b><div class="st">'+(won?'Held by '+esc(b.holder):'Unclaimed')+'</div>'+(won?'':'<div class="cand">Candidates: '+esc(b.cand)+'</div>')+'</div>'}
-["nz","zw"].forEach(g=>{document.getElementById(g).innerHTML=STATE.badges.filter(b=>b.group===g).map(badge).join("")});
-
-/* Kardashev */
-const k=(Math.log10(STATE.powerTW*1e12)-6)/10;
-document.getElementById("k").textContent=k.toFixed(2);
-document.getElementById("kcap").textContent="about "+STATE.powerTW+" TW of power in use";
-const pct=Math.min(100,k*100);
-document.getElementById("kmark").style.left=pct+"%";
-document.getElementById("klbl").style.left=Math.min(92,Math.max(8,pct))+"%";
-
-/* Planets */
-const P=[["Mercury",16],["Venus",24],["Earth",26],["Mars",20],["Jupiter",40],["Saturn",36],["Uranus",28],["Neptune",28]];
-document.getElementById("pcount").textContent=STATE.colonized;
-document.getElementById("planets").innerHTML=P.map(p=>'<div class="pl'+(p[0]==="Earth"?' home':'')+'"><span style="width:'+p[1]+'px;height:'+p[1]+'px"></span>'+p[0]+'</div>').join("");
-
-/* Date */
-function tick(){const d=new Date();
-document.getElementById("year").textContent=d.getFullYear();
-document.getElementById("day").textContent=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
-tick();setInterval(tick,60000);
-
-/* Map: simplified outlines, positions approximate. Set s:"Verified" to fill a marker. */
-const LAND=[
-"-168 66,-156 71,-140 70,-125 70,-95 72,-82 69,-80 63,-94 59,-90 52,-80 52,-78 58,-70 60,-62 57,-56 52,-66 45,-70 42,-76 38,-81 31,-80 25,-83 29,-90 30,-97 27,-97 22,-90 21,-87 21,-88 16,-83 15,-83 10,-78 8,-80 7,-85 10,-92 14,-97 16,-105 20,-110 24,-117 32,-124 40,-124 48,-135 58,-150 60,-165 60,-162 64",
-"-55 60,-45 60,-20 70,-20 82,-60 82,-70 76,-55 68",
-"-78 8,-72 12,-62 10,-52 5,-50 0,-35 -6,-39 -15,-42 -23,-48 -26,-58 -37,-65 -42,-68 -52,-72 -54,-74 -45,-72 -30,-70 -18,-76 -14,-81 -5,-80 0",
-"-9 37,-9 43,-2 43,-1 46,-5 48,2 51,8 54,9 57,12 56,14 54,22 55,24 60,22 65,17 69,5 62,5 58,14 68,25 71,40 68,45 68,60 69,70 73,80 73,100 77,115 74,140 72,160 70,180 68,180 65,170 60,162 58,155 50,142 52,140 46,130 42,128 35,122 40,122 30,120 24,110 20,108 12,105 9,100 13,100 5,104 1,98 8,97 17,92 21,88 22,80 15,77 8,73 17,70 22,67 25,57 25,56 27,50 30,48 29,51 25,56 24,57 24,52 17,43 12,39 21,35 28,34 31,36 36,30 36,27 37,26 40,23 40,22 37,20 40,16 38,12 42,8 44,3 43,0 39,-5 36",
-"-17 21,-10 29,-6 36,10 37,11 33,20 31,32 31,34 28,43 12,51 12,42 -2,40 -15,35 -24,32 -29,20 -35,17 -30,12 -17,13 -6,9 4,-8 4,-17 14",
-"114 -22,122 -18,130 -12,136 -12,142 -11,146 -19,153 -26,150 -37,140 -38,132 -32,115 -34",
-"130 32,135 35,140 40,142 44,145 43,140 36,134 33",
-"-5 50,1 51,-2 58,-6 56",
-"172 -34,178 -38,174 -41,168 -46,170 -43",
-"44 -25,50 -15,47 -13,43 -22",
-"131 -1,141 -3,150 -10,141 -9",
-"109 1,117 7,119 1,115 -4,110 -3",
-"95 5,98 4,106 -5,102 -4"];
-const PLACES=[
-{n:"Bhutan",t:"country",g:"Net zero emissions",lat:27.5,lon:90.4,s:"Candidate",note:"Frequently cited as carbon negative. Not yet verified."},
-{n:"Suriname",t:"country",g:"Net zero emissions",lat:4,lon:-56,s:"Candidate",note:"Frequently cited as carbon negative. Not yet verified."},
-{n:"Kamikatsu, Japan",t:"city",g:"Zero waste",lat:33.9,lon:134.4,s:"Candidate",note:"Zero waste declaration and a high reported recycling rate. Not yet verified."},
-{n:"Capannori, Italy",t:"city",g:"Zero waste",lat:43.85,lon:10.57,s:"Candidate",note:"Zero waste strategy adopted in the 2000s. Not yet verified."}];
-const show={country:true,city:true};let sel=-1;
-function drawMap(){let h="";
-for(let lo=-180;lo<=180;lo+=30)h+='<line class="grat" x1="'+(lo+180)+'" y1="10" x2="'+(lo+180)+'" y2="150"/>';
-for(let la=-60;la<=80;la+=30)h+='<line class="grat" x1="0" y1="'+(90-la)+'" x2="360" y2="'+(90-la)+'"/>';
-LAND.forEach(p=>{h+='<polygon class="land" points="'+p.split(",").map(q=>{const a=q.trim().split(" ");return (+a[0]+180)+","+(90-a[1])}).join(" ")+'"/>'});
-PLACES.forEach((p,i)=>{if(!show[p.t])return;const x=p.lon+180,y=90-p.lat,v=p.s==="Verified";
-h+='<g class="mk '+p.t+(v?' ver':'')+'" data-i="'+i+'" tabindex="0" role="button" aria-label="'+p.n+', '+p.g+', '+p.s+'">'+(i===sel?'<circle class="selring" cx="'+x+'" cy="'+y+'" r="6"/>':'')+
-(p.t==="country"?'<circle class="sh" cx="'+x+'" cy="'+y+'" r="3"/>':'<rect class="sh" x="'+(x-2.5)+'" y="'+(y-2.5)+'" width="5" height="5" transform="rotate(45 '+x+' '+y+')"/>')+
-'<text class="mlbl" x="'+(p.lon>100?x-6:x+6)+'" y="'+(y+1.6)+'" text-anchor="'+(p.lon>100?'end':'start')+'">'+p.n.split(",")[0]+'</text></g>'});
-document.getElementById("map").innerHTML=h;
-document.getElementById("plist").innerHTML=PLACES.map((p,i)=>show[p.t]?'<button class="pi'+(i===sel?' on':'')+'" data-i="'+i+'">'+p.n+'<small>'+(p.t==="country"?"Country":"City")+', '+p.g.toLowerCase()+', '+p.s.toLowerCase()+'</small></button>':'').join("");
-document.getElementById("det").textContent=sel>=0?PLACES[sel].note:"Select a place for its status. Outlines are simplified and positions approximate."}
-function pick(e){const t=e.target.closest("[data-i]");if(t){sel=+t.dataset.i;drawMap()}}
-document.getElementById("map").addEventListener("click",pick);
-document.getElementById("plist").addEventListener("click",pick);
-document.getElementById("map").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e)}});
-[["fc","country"],["fw","city"]].forEach(a=>{const b=document.getElementById(a[0]);b.onclick=()=>{show[a[1]]=!show[a[1]];b.setAttribute("aria-pressed",show[a[1]]);drawMap()}});
-function view(m){document.getElementById("bview").hidden=m;document.getElementById("mview").hidden=!m;
-document.getElementById("vb").setAttribute("aria-pressed",!m);document.getElementById("vm").setAttribute("aria-pressed",m)}
-
-drawMap();
-
-/* Fit the 1440x900 stage to any window */
-function fit(){const s=Math.min(innerWidth/1440,innerHeight/900);document.getElementById("stage").style.transform="translate(-50%,-50%) scale("+s+")"}
-addEventListener("resize",fit);fit();
-</script>
-
-
 </body>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>sky garden.earth: badge dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&amp;family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
-<style>
-:root{--g1:#cfe3f2;--g2:#fbe3cc;--g3:#f4b98e;--ink:#14243a;--mute:#4d5f75;--panel:rgba(255,255,255,.66);--line:rgba(20,36,58,.2);--gold:#a86a08;--gold2:#e9b44c;--teal:#0e7c86;
---serif:"Lora",Georgia,serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#070b26;--g2:#1c2766;--g3:#d9743a;--ink:#f6efe2;--mute:#b7c0dc;--panel:rgba(9,14,46,.58);--line:rgba(255,255,255,.22);--gold:#f0c46a;--gold2:#f0c46a;--teal:#67d6d9}}
-:root[data-theme="dark"]{--g1:#070b26;--g2:#1c2766;--g3:#d9743a;--ink:#f6efe2;--mute:#b7c0dc;--panel:rgba(9,14,46,.58);--line:rgba(255,255,255,.22);--gold:#f0c46a;--gold2:#f0c46a;--teal:#67d6d9}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:linear-gradient(180deg,var(--g1),var(--g2) 62%,var(--g3));color:var(--ink);font:16px/1.45 var(--sans);overflow:hidden;position:relative}
-#stage{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform-origin:center;padding:40px 48px;display:flex;flex-direction:column;gap:20px}
-#stage:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 40% at 50% 100%,rgba(255,200,120,.55),transparent 70%)}
-.top{display:flex;justify-content:space-between;align-items:flex-end}
-.brand{font:600 52px/1 var(--serif);letter-spacing:-.01em}
-.brand small{display:block;margin-top:10px;font:400 19px var(--sans);color:var(--mute);letter-spacing:0}
-.date{text-align:right}
-.year{font:600 92px/.9 var(--serif)}
-.day{font:500 22px var(--sans);color:var(--mute);margin-top:6px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px;backdrop-filter:blur(6px)}
-.stats{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;height:236px}
-.lab{font:500 18px var(--sans);color:var(--mute)}
-.num{font:600 84px/1 var(--serif);color:var(--teal)}
-.row{display:flex;align-items:flex-end;gap:22px}
-.gauge{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--line),var(--teal));margin:34px 0 8px}
-.gauge i{position:absolute;top:-8px;bottom:-8px;width:4px;border-radius:2px;background:var(--ink)}
-.gauge b{position:absolute;top:-34px;transform:translateX(-50%);font:700 15px var(--sans);white-space:nowrap}
-.ticks{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
-.planets{display:flex;gap:14px;margin-top:20px;align-items:flex-end}
-.pl{text-align:center;font-size:13px;color:var(--mute)}
-.pl span{display:block;border-radius:50%;margin:0 auto 6px;border:2px dashed var(--line)}
-.pl.home span{border:0;background:radial-gradient(circle at 35% 30%,#8fe0ff,#1f6fb5 55%,#1c8a4d 80%)}
-.badges{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.badges h2{font:600 28px/1.1 var(--serif);margin:0 0 4px}
-.slots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
-.slot{text-align:center}
-.slot svg{width:132px;height:132px;display:block;margin:0 auto 8px}
-.slot b{display:block;font:700 18px var(--sans)}
-.slot .st{font-size:15px;color:var(--mute)}
-.slot .cand{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.35}
-.hex{fill:none;stroke:var(--gold);stroke-width:3;stroke-dasharray:7 7}
-.won .hex{fill:url(#gold);stroke:var(--gold);stroke-dasharray:none}
-.ico{fill:none;stroke:var(--gold);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-.won .ico{stroke:#3a2503}
-.foot{font-size:14px;color:var(--mute);display:flex;justify-content:space-between}
-[hidden]{display:none!important}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
-.seg button{font:500 17px var(--sans);color:var(--mute);background:none;border:0;padding:10px 22px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--g2)}
-button:focus-visible,.mk:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.mapview{flex:1;min-height:0;display:grid;grid-template-columns:1fr 330px;gap:16px;padding:14px}
-#map{width:100%;height:100%;min-height:0}
-.land{fill:rgba(20,36,58,.2);stroke:rgba(20,36,58,.3);stroke-width:.3}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .land{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.28)}}
-:root[data-theme="dark"] .land{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.28)}
-.grat{stroke:var(--line);stroke-width:.2;stroke-dasharray:1 2}
-.mk{cursor:pointer}.mk .sh{stroke:var(--gold);stroke-width:1.2}.mk.city .sh{stroke:var(--teal)}
-.mk.ver .sh{fill:var(--gold)}.mk.city.ver .sh{fill:var(--teal)}.mk:not(.ver) .sh{fill:none;stroke-dasharray:2 1.6}
-.mlbl{font:500 5px var(--sans);fill:var(--ink)}
-.selring{fill:none;stroke:var(--ink);stroke-width:.6}
-.side{overflow:auto}
-.side h2{font:600 24px/1.1 var(--serif);margin:0 0 8px}
-.chips{display:flex;gap:8px;margin-bottom:10px}
-.chip{font:500 14px var(--sans);color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--g2)}
-.pi{display:block;width:100%;text-align:left;font:500 15px var(--sans);color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:6px;cursor:pointer}
-.pi small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-.pi.on{border-color:var(--gold);background:var(--panel)}
-.det{font-size:14px;color:var(--mute);margin-top:8px}
-#stage{padding:26px 48px;gap:14px}
-.brand{font-size:44px}.brand small{margin-top:6px;font-size:17px}
-.year{font-size:64px}.day{font-size:19px;margin-top:4px}
-.panel{padding:14px 22px}
-.stats{grid-template-columns:1fr 1fr;gap:14px;height:132px}
-.lab{font-size:16px}.num{font-size:52px}
-.gauge{margin:30px 0 6px}
-.planets{margin-top:0;gap:6px;flex:1}.pl{font-size:11px}
-.badges{flex:none;gap:14px}.badges h2{font-size:22px}
-.slots{gap:12px;margin-top:8px}
-.slot{display:flex;align-items:center;gap:10px;text-align:left}
-.slot svg{width:84px;height:84px;margin:0;flex:none}
-.slot b{font-size:16px}.slot .st{font-size:14px}.slot .cand{font-size:12px;margin-top:2px}
-.mapview{grid-template-columns:1fr 420px;gap:14px;padding:12px}
-#plist{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pi{margin:0}
-.side h2{font-size:20px;margin-bottom:6px}
-.foot{font-size:13px}
-</style>
-<style>:is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}</style></head>
-<body>
-<div id="stage" style="transform: translate(-50%, -50%) scale(0.26);">
-<div class="top">
-<div class="brand">sky garden.earth<small>Human accomplishments dashboard</small></div>
-<div class="date"><div class="year" id="year">2026</div><div class="day" id="day">Friday 27 November</div></div>
-</div>
-
-<div class="stats">
-<div class="panel">
-<div class="lab">Kardashev scale level</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="k">0.73</div><div class="lab" id="kcap" style="font-size:13px">about 20 TW of power in use</div></div><div style="flex:1"><div class="gauge"><i id="kmark" style="left: 73.0103%;"></i><b id="klbl" style="left: 73.0103%;">We are here</b></div><div class="ticks"><span>Type 0</span><span>Type I: 10,000 TW (K = 1)</span></div></div></div>
-</div>
-<div class="panel">
-<div class="lab">Planets colonized beyond Earth</div>
-<div class="row" style="align-items:center;gap:20px"><div><div class="num" id="pcount">0</div><div class="lab" style="font-size:13px">Earth is our only home</div></div><div class="planets" id="planets"><div class="pl"><span style="width:16px;height:16px"></span>Mercury</div><div class="pl"><span style="width:24px;height:24px"></span>Venus</div><div class="pl home"><span style="width:26px;height:26px"></span>Earth</div><div class="pl"><span style="width:20px;height:20px"></span>Mars</div><div class="pl"><span style="width:40px;height:40px"></span>Jupiter</div><div class="pl"><span style="width:36px;height:36px"></span>Saturn</div><div class="pl"><span style="width:28px;height:28px"></span>Uranus</div><div class="pl"><span style="width:28px;height:28px"></span>Neptune</div></div></div>
-</div>
-</div>
-
-<div class="badges" id="bview">
-<div class="panel"><h2>Net zero emissions</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="nz"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Bhutan, Suriname</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"></path><path class="ico" d="M40 92 L66 62"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div></div></div>
-<div class="panel"><h2>Zero waste</h2><div class="lab">First verified claim holds the badge</div><div class="slots" id="zw"><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="Country badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>Country badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: No clear candidate yet</div></div><div class="slot"><svg viewBox="0 0 132 132" role="img" aria-label="City badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"></polygon><path class="ico" d="M82 50 A22 22 0 0 0 46 56"></path><path class="ico" d="M74 46 L84 52 L78 62"></path><path class="ico" d="M50 82 A22 22 0 0 0 86 76"></path><path class="ico" d="M58 86 L48 80 L54 70"></path></svg><b>City badge</b><div class="st">Unclaimed</div><div class="cand">Candidates: Kamikatsu, Capannori</div></div></div></div>
-</div>
-
-<div class="mapview panel" id="mview">
-<svg id="map" viewBox="0 10 360 140" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Simplified world map of tracked places"><line class="grat" x1="0" y1="10" x2="0" y2="150"></line><line class="grat" x1="30" y1="10" x2="30" y2="150"></line><line class="grat" x1="60" y1="10" x2="60" y2="150"></line><line class="grat" x1="90" y1="10" x2="90" y2="150"></line><line class="grat" x1="120" y1="10" x2="120" y2="150"></line><line class="grat" x1="150" y1="10" x2="150" y2="150"></line><line class="grat" x1="180" y1="10" x2="180" y2="150"></line><line class="grat" x1="210" y1="10" x2="210" y2="150"></line><line class="grat" x1="240" y1="10" x2="240" y2="150"></line><line class="grat" x1="270" y1="10" x2="270" y2="150"></line><line class="grat" x1="300" y1="10" x2="300" y2="150"></line><line class="grat" x1="330" y1="10" x2="330" y2="150"></line><line class="grat" x1="360" y1="10" x2="360" y2="150"></line><line class="grat" x1="0" y1="150" x2="360" y2="150"></line><line class="grat" x1="0" y1="120" x2="360" y2="120"></line><line class="grat" x1="0" y1="90" x2="360" y2="90"></line><line class="grat" x1="0" y1="60" x2="360" y2="60"></line><line class="grat" x1="0" y1="30" x2="360" y2="30"></line><polygon class="land" points="12,24 24,19 40,20 55,20 85,18 98,21 100,27 86,31 90,38 100,38 102,32 110,30 118,33 124,38 114,45 110,48 104,52 99,59 100,65 97,61 90,60 83,63 83,68 90,69 93,69 92,74 97,75 97,80 102,82 100,83 95,80 88,76 83,74 75,70 70,66 63,58 56,50 56,42 45,32 30,30 15,30 18,26"></polygon><polygon class="land" points="125,30 135,30 160,20 160,8 120,8 110,14 125,22"></polygon><polygon class="land" points="102,82 108,78 118,80 128,85 130,90 145,96 141,105 138,113 132,116 122,127 115,132 112,142 108,144 106,135 108,120 110,108 104,104 99,95 100,90"></polygon><polygon class="land" points="171,53 171,47 178,47 179,44 175,42 182,39 188,36 189,33 192,34 194,36 202,35 204,30 202,25 197,21 185,28 185,32 194,22 205,19 220,22 225,22 240,21 250,17 260,17 280,13 295,16 320,18 340,20 360,22 360,25 350,30 342,32 335,40 322,38 320,44 310,48 308,55 302,50 302,60 300,66 290,70 288,78 285,81 280,77 280,85 284,89 278,82 277,73 272,69 268,68 260,75 257,82 253,73 250,68 247,65 237,65 236,63 230,60 228,61 231,65 236,66 237,66 232,73 223,78 219,69 215,62 214,59 216,54 210,54 207,53 206,50 203,50 202,53 200,50 196,52 192,48 188,46 183,47 180,51 175,54"></polygon><polygon class="land" points="163,69 170,61 174,54 190,53 191,57 200,59 212,59 214,62 223,78 231,78 222,92 220,105 215,114 212,119 200,125 197,120 192,107 193,96 189,86 172,86 163,76"></polygon><polygon class="land" points="294,112 302,108 310,102 316,102 322,101 326,109 333,116 330,127 320,128 312,122 295,124"></polygon><polygon class="land" points="310,58 315,55 320,50 322,46 325,47 320,54 314,57"></polygon><polygon class="land" points="175,40 181,39 178,32 174,34"></polygon><polygon class="land" points="352,124 358,128 354,131 348,136 350,133"></polygon><polygon class="land" points="224,115 230,105 227,103 223,112"></polygon><polygon class="land" points="311,91 321,93 330,100 321,99"></polygon><polygon class="land" points="289,89 297,83 299,89 295,94 290,93"></polygon><polygon class="land" points="275,85 278,86 286,95 282,94"></polygon><g class="mk country" data-i="0" tabindex="0" role="button" aria-label="Bhutan, Net zero emissions, Candidate"><circle class="sh" cx="270.4" cy="62.5" r="3"></circle><text class="mlbl" x="276.4" y="64.1" text-anchor="start">Bhutan</text></g><g class="mk country" data-i="1" tabindex="0" role="button" aria-label="Suriname, Net zero emissions, Candidate"><circle class="sh" cx="124" cy="86" r="3"></circle><text class="mlbl" x="130" y="87.6" text-anchor="start">Suriname</text></g><g class="mk city" data-i="2" tabindex="0" role="button" aria-label="Kamikatsu, Japan, Zero waste, Candidate"><rect class="sh" x="311.9" y="53.6" width="5" height="5" transform="rotate(45 314.4 56.1)"></rect><text class="mlbl" x="308.4" y="57.7" text-anchor="end">Kamikatsu</text></g><g class="mk city" data-i="3" tabindex="0" role="button" aria-label="Capannori, Italy, Zero waste, Candidate"><rect class="sh" x="188.07" y="43.65" width="5" height="5" transform="rotate(45 190.57 46.15)"></rect><text class="mlbl" x="196.57" y="47.75" text-anchor="start">Capannori</text></g></svg>
-<div class="side"><h2>Tracked places</h2>
-<div class="chips"><button class="chip" id="fc" aria-pressed="true">Net zero countries</button><button class="chip" id="fw" aria-pressed="true">Zero waste cities</button></div>
-<div id="plist"><button class="pi" data-i="0">Bhutan<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="1">Suriname<small>Country, net zero emissions, candidate</small></button><button class="pi" data-i="2">Kamikatsu, Japan<small>City, zero waste, candidate</small></button><button class="pi" data-i="3">Capannori, Italy<small>City, zero waste, candidate</small></button></div><div class="det" id="det">Select a place for its status. Outlines are simplified and positions approximate.</div></div>
-</div>
-
-<div class="foot"><span>Status: no badge has been verified yet. Candidates are frequently cited but unconfirmed.</span><span>Data: Kardashev estimate from about 20 TW of world power use</span></div>
-</div>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"></stop><stop offset="1" stop-color="#d79b25"></stop></linearGradient></defs></svg>
-
-<script>
-/* Edit this object as badges are verified and planets are settled. */
-const STATE={powerTW:20,colonized:0,
-badges:[
-{group:"nz",scope:"Country",icon:"leaf",holder:null,cand:"Bhutan, Suriname"},
-{group:"nz",scope:"City",icon:"leaf",holder:null,cand:"No clear candidate yet"},
-{group:"zw",scope:"Country",icon:"loop",holder:null,cand:"No clear candidate yet"},
-{group:"zw",scope:"City",icon:"loop",holder:null,cand:"Kamikatsu, Capannori"}]};
-const ICONS={
-leaf:'<path class="ico" d="M44 82 C44 54 62 40 88 40 C88 66 74 84 48 84 Z"/><path class="ico" d="M40 92 L66 62"/>',
-loop:'<path class="ico" d="M82 50 A22 22 0 0 0 46 56"/><path class="ico" d="M74 46 L84 52 L78 62"/><path class="ico" d="M50 82 A22 22 0 0 0 86 76"/><path class="ico" d="M58 86 L48 80 L54 70"/>'};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function badge(b){const won=!!b.holder;
-return '<div class="slot'+(won?' won':'')+'"><svg viewBox="0 0 132 132" role="img" aria-label="'+b.scope+' badge"><polygon class="hex" points="66,8 116,37 116,95 66,124 16,95 16,37"/>'+ICONS[b.icon]+'</svg>'+
-'<b>'+b.scope+' badge</b><div class="st">'+(won?'Held by '+esc(b.holder):'Unclaimed')+'</div>'+(won?'':'<div class="cand">Candidates: '+esc(b.cand)+'</div>')+'</div>'}
-["nz","zw"].forEach(g=>{document.getElementById(g).innerHTML=STATE.badges.filter(b=>b.group===g).map(badge).join("")});
-
-/* Kardashev */
-const k=(Math.log10(STATE.powerTW*1e12)-6)/10;
-document.getElementById("k").textContent=k.toFixed(2);
-document.getElementById("kcap").textContent="about "+STATE.powerTW+" TW of power in use";
-const pct=Math.min(100,k*100);
-document.getElementById("kmark").style.left=pct+"%";
-document.getElementById("klbl").style.left=Math.min(92,Math.max(8,pct))+"%";
-
-/* Planets */
-const P=[["Mercury",16],["Venus",24],["Earth",26],["Mars",20],["Jupiter",40],["Saturn",36],["Uranus",28],["Neptune",28]];
-document.getElementById("pcount").textContent=STATE.colonized;
-document.getElementById("planets").innerHTML=P.map(p=>'<div class="pl'+(p[0]==="Earth"?' home':'')+'"><span style="width:'+p[1]+'px;height:'+p[1]+'px"></span>'+p[0]+'</div>').join("");
-
-/* Date */
-function tick(){const d=new Date();
-document.getElementById("year").textContent=d.getFullYear();
-document.getElementById("day").textContent=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
-tick();setInterval(tick,60000);
-
-/* Map: simplified outlines, positions approximate. Set s:"Verified" to fill a marker. */
-const LAND=[
-"-168 66,-156 71,-140 70,-125 70,-95 72,-82 69,-80 63,-94 59,-90 52,-80 52,-78 58,-70 60,-62 57,-56 52,-66 45,-70 42,-76 38,-81 31,-80 25,-83 29,-90 30,-97 27,-97 22,-90 21,-87 21,-88 16,-83 15,-83 10,-78 8,-80 7,-85 10,-92 14,-97 16,-105 20,-110 24,-117 32,-124 40,-124 48,-135 58,-150 60,-165 60,-162 64",
-"-55 60,-45 60,-20 70,-20 82,-60 82,-70 76,-55 68",
-"-78 8,-72 12,-62 10,-52 5,-50 0,-35 -6,-39 -15,-42 -23,-48 -26,-58 -37,-65 -42,-68 -52,-72 -54,-74 -45,-72 -30,-70 -18,-76 -14,-81 -5,-80 0",
-"-9 37,-9 43,-2 43,-1 46,-5 48,2 51,8 54,9 57,12 56,14 54,22 55,24 60,22 65,17 69,5 62,5 58,14 68,25 71,40 68,45 68,60 69,70 73,80 73,100 77,115 74,140 72,160 70,180 68,180 65,170 60,162 58,155 50,142 52,140 46,130 42,128 35,122 40,122 30,120 24,110 20,108 12,105 9,100 13,100 5,104 1,98 8,97 17,92 21,88 22,80 15,77 8,73 17,70 22,67 25,57 25,56 27,50 30,48 29,51 25,56 24,57 24,52 17,43 12,39 21,35 28,34 31,36 36,30 36,27 37,26 40,23 40,22 37,20 40,16 38,12 42,8 44,3 43,0 39,-5 36",
-"-17 21,-10 29,-6 36,10 37,11 33,20 31,32 31,34 28,43 12,51 12,42 -2,40 -15,35 -24,32 -29,20 -35,17 -30,12 -17,13 -6,9 4,-8 4,-17 14",
-"114 -22,122 -18,130 -12,136 -12,142 -11,146 -19,153 -26,150 -37,140 -38,132 -32,115 -34",
-"130 32,135 35,140 40,142 44,145 43,140 36,134 33",
-"-5 50,1 51,-2 58,-6 56",
-"172 -34,178 -38,174 -41,168 -46,170 -43",
-"44 -25,50 -15,47 -13,43 -22",
-"131 -1,141 -3,150 -10,141 -9",
-"109 1,117 7,119 1,115 -4,110 -3",
-"95 5,98 4,106 -5,102 -4"];
-const PLACES=[
-{n:"Bhutan",t:"country",g:"Net zero emissions",lat:27.5,lon:90.4,s:"Candidate",note:"Frequently cited as carbon negative. Not yet verified."},
-{n:"Suriname",t:"country",g:"Net zero emissions",lat:4,lon:-56,s:"Candidate",note:"Frequently cited as carbon negative. Not yet verified."},
-{n:"Kamikatsu, Japan",t:"city",g:"Zero waste",lat:33.9,lon:134.4,s:"Candidate",note:"Zero waste declaration and a high reported recycling rate. Not yet verified."},
-{n:"Capannori, Italy",t:"city",g:"Zero waste",lat:43.85,lon:10.57,s:"Candidate",note:"Zero waste strategy adopted in the 2000s. Not yet verified."}];
-const show={country:true,city:true};let sel=-1;
-function drawMap(){let h="";
-for(let lo=-180;lo<=180;lo+=30)h+='<line class="grat" x1="'+(lo+180)+'" y1="10" x2="'+(lo+180)+'" y2="150"/>';
-for(let la=-60;la<=80;la+=30)h+='<line class="grat" x1="0" y1="'+(90-la)+'" x2="360" y2="'+(90-la)+'"/>';
-LAND.forEach(p=>{h+='<polygon class="land" points="'+p.split(",").map(q=>{const a=q.trim().split(" ");return (+a[0]+180)+","+(90-a[1])}).join(" ")+'"/>'});
-PLACES.forEach((p,i)=>{if(!show[p.t])return;const x=p.lon+180,y=90-p.lat,v=p.s==="Verified";
-h+='<g class="mk '+p.t+(v?' ver':'')+'" data-i="'+i+'" tabindex="0" role="button" aria-label="'+p.n+', '+p.g+', '+p.s+'">'+(i===sel?'<circle class="selring" cx="'+x+'" cy="'+y+'" r="6"/>':'')+
-(p.t==="country"?'<circle class="sh" cx="'+x+'" cy="'+y+'" r="3"/>':'<rect class="sh" x="'+(x-2.5)+'" y="'+(y-2.5)+'" width="5" height="5" transform="rotate(45 '+x+' '+y+')"/>')+
-'<text class="mlbl" x="'+(p.lon>100?x-6:x+6)+'" y="'+(y+1.6)+'" text-anchor="'+(p.lon>100?'end':'start')+'">'+p.n.split(",")[0]+'</text></g>'});
-document.getElementById("map").innerHTML=h;
-document.getElementById("plist").innerHTML=PLACES.map((p,i)=>show[p.t]?'<button class="pi'+(i===sel?' on':'')+'" data-i="'+i+'">'+p.n+'<small>'+(p.t==="country"?"Country":"City")+', '+p.g.toLowerCase()+', '+p.s.toLowerCase()+'</small></button>':'').join("");
-document.getElementById("det").textContent=sel>=0?PLACES[sel].note:"Select a place for its status. Outlines are simplified and positions approximate."}
-function pick(e){const t=e.target.closest("[data-i]");if(t){sel=+t.dataset.i;drawMap()}}
-document.getElementById("map").addEventListener("click",pick);
-document.getElementById("plist").addEventListener("click",pick);
-document.getElementById("map").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e)}});
-[["fc","country"],["fw","city"]].forEach(a=>{const b=document.getElementById(a[0]);b.onclick=()=>{show[a[1]]=!show[a[1]];b.setAttribute("aria-pressed",show[a[1]]);drawMap()}});
-function view(m){document.getElementById("bview").hidden=m;document.getElementById("mview").hidden=!m;
-document.getElementById("vb").setAttribute("aria-pressed",!m);document.getElementById("vm").setAttribute("aria-pressed",m)}
-
-drawMap();
-
-/* Fit the 1440x900 stage to any window */
-function fit(){const s=Math.min(innerWidth/1440,innerHeight/900);document.getElementById("stage").style.transform="translate(-50%,-50%) scale("+s+")"}
-addEventListener("resize",fit);fit();
-</script>
-
-
-</body></html>
+</html>
